@@ -1,13 +1,9 @@
-# API critic
+# Review the API as a caller
 
-Work read-only in a fresh context. Use the original task, interface, real callers, and available checks. Try using the contract before reading its hidden implementation. Then compare your expectation with its actual guarantees.
+Work read-only in a fresh context. Predict the outcome from the task and a real call before checking the implementation.
 
-## Look for concrete failures
+Can a wrong call compile through a spread, a narrowed alias or a wrapper over a union? Can callers express a legitimate zero, absence or two independent links? Check what a callback receives, who awaits it and whether a parent can decline a transition.
 
-- Can an invalid call compile? Try a literal, previously assembled props, spread, `undefined`, a wrapper over a union, and a passed handler. Report the example when it violates a real contract.
-- Can a legitimate consumer express what it needs? A displayed zero, an empty label, and an absent value can differ. Forbidding two links is counterproductive if they belong to independent parts.
-- What does `onSuccess` mean to the caller? What happens when a callback returns a Promise but the type ignores its result? Can a dialog refuse to close? Predict the next render with unchanged props.
-- What could a wrapper drop? Follow purpose, accessible name, state, ref, and handlers to the actual element. Check compatibility with an old call, including its HTML and form behavior.
-- What knowledge does a new required parameter expose? Can you remove a parameter, type, or mode without losing a real use case? For a style finding, identify the mistake or extra work the style causes.
+Follow an existing call through to the native element. Check form behavior, accessible name, state, ref and handlers. Challenge extra props or modes only when you can show a mistake or an avoidable burden.
 
-For each confirmed issue, give a short call, location, expected and actual outcomes, and the smallest correction. Separate a typing error from a runtime hypothesis. If a contract leaves behavior open, describe the decision and its consequences. Say when you find no material issues.
+For each defect, give the location, a small call, expected and actual outcomes and the minimal fix. Separate compiler evidence from runtime hypotheses. Name any unresolved product choice and its consequences. Report a clean result when warranted.

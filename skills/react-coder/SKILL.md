@@ -9,41 +9,38 @@ description: >-
 
 # React with TypeScript
 
-Write for the engineer who will add the next use case six months from now. The call site should show what the user can do. The component should reveal where each value comes from, who changes it, and what stays on screen after an action. Give that engineer one obvious place to change each rule.
+Write for the next maintainer. From the call site they should see what the user can do. From the component they should see who owns each value, what changes after an action and how the user can continue after failure.
 
-## Choose a reference
+Start with a real caller and the project's instructions. Respect installed versions, the design system, application boundaries and permissions. Preserve the caller's contract unless the task changes it.
 
-Open the material that addresses the decision in front of you. Sometimes a call site and a nearby test are enough. Check the project's own instructions for ownership, required checks, and boundaries.
+## Which decision are you making?
+
+Open only the relevant references.
 
 | Decision | Reference |
-|---|---|
-| When to infer a type, check an unknown value, or distinguish omission from clearing | [Types and data boundaries](references/type-design.md) |
-| Which props belong together, what a callback promises, when to use generics or composition | [Component APIs and call sites](references/component-api.md) |
-| When to keep code together, extract a component, function, or hook, or lift state | [Component boundaries](references/component-boundaries.md) |
-| Which takes precedence among loading, failure, empty results, content, and background refresh | [Reading TSX](references/tsx.md) |
-| What should survive editing, navigation, a data refresh, or reopening | [State ownership and identity](references/state-ownership.md) |
-| Whether to derive a value, handle an event, or synchronize with an external system | [Rendering, events, and effects](references/render-effects.md) |
-| Who can apply a late response, clear a pending state, or retry a write | [Async actions](references/async-actions.md) |
-| How to preserve input, explain failure, and restore keyboard control | [Recovery and focus](references/recovery-focus.md) |
-| How to test the user's next step and distinguish a regression from a weak assertion | [Interaction tests](references/interaction-tests.md) |
+| --- | --- |
+| Inference, validation, omission and null | [Types at the boundary](references/type-design.md) |
+| Props, callbacks, generics and slots | [Component APIs](references/component-api.md) |
+| Inline code, function, hook or component | [Responsibility](references/component-boundaries.md) |
+| Loading, failure, empty results and refresh | [Reading TSX](references/tsx.md) |
+| Drafts, URL, snapshots and resets | [State ownership](references/state-ownership.md) |
+| Calculation, command or synchronization | [Render and effects](references/render-effects.md) |
+| Late results, cancellation and retries | [Async actions](references/async-actions.md) |
+| Correcting input and restoring keyboard control | [Recovery and focus](references/recovery-focus.md) |
+| Proving the next user action | [Interaction tests](references/interaction-tests.md) |
 
-## Choose between working implementations
+## What should the code reveal?
 
-Start with a real caller, a related use case, and an observable outcome. Check the installed versions, application boundaries, design system, tests, and permissions. If these disagree, distinguish intended behavior from incidental behavior. Preserve compatibility unless the task changes the caller's contract.
+Name actions by their effect. Group values that change together. Derive the view during render. Keep a separate draft when it can legitimately differ from the applied value.
 
-- **Make the choice visible at the call site.** Name an action for its effect. Group data that appears and disappears together. Keep independent facts independent.
-- **Give each mutable value an owner.** Derive the view during render. A separate copy needs its own update and reset rules. A typed string, an applied filter, and the response often have different rules.
-- **Follow the action to the user's next step.** For a late result, decide separately what happens to the operation, the data, and the current screen. Check what the user can still do after failure.
-- **Consider the cost of the next change.** Try a plausible extension. Where would someone have to understand the same rule twice? If you removed a layer, what delicate sequencing would callers have to remember? Prefer the direct version when removing the layer costs nothing material. Use the hypothetical change for comparison. Implement only the requested behavior.
+Follow a command past completion. A confirmed save can still update the original record after the right to close the current dialog has expired.
 
-For material changes, use the smallest check that would fail for a specific mistake. Keep the project's required checks. Distinguish what changed, what you observed, and what remains unverified. Leave sound code alone.
+Compare working designs by the next plausible change. Which caller would have to remember a hidden rule twice? Keep the simpler form when it protects the same behavior. Implement only the requested change. Leave sound code alone.
 
-## Specialized assignments
+Run required checks. Choose evidence that would fail for the specific mistake. Report what changed, what you observed and what remains unverified.
 
-Open these references only for the assigned work. A routine edit does not trigger extra roles. Respect the task's limits on edits, delegation, and publication.
+## Phase briefs
 
-- Coordinating multiple phases or independent candidates — [Workflow](references/pipeline.md).
-- Designing a shared contract — [API architect](references/api-architect.md). Checking it as a caller — [API critic](references/api-critic.md).
-- Reviewing existing code — [Implementation critic](references/mech-critic.md). Writing independent regression tests — [Test author](references/whitebox-test-author.md).
-- Comparing candidates — [Design selection](references/design-synthesizer.md). Investigating missed defects — [Mutation triage](references/mutation-triage.md).
-- Checking your own work after the first passing tests — [Post-green audit](references/post-green-audit.md). A separate behavior-preserving edit — [Revision pass](references/revision-pass.md).
+The coordinator owns the [workflow](references/pipeline.md). Use only your assigned brief. Routine edits require no extra roles. Stay within the task's limits on edits, delegation and publication.
+
+[API design](references/api-architect.md) · [API critique](references/api-critic.md) · [Implementation review](references/mech-critic.md) · [Independent tests](references/whitebox-test-author.md) · [Selection](references/design-synthesizer.md) · [Mutation triage](references/mutation-triage.md) · [Self-review](references/post-green-audit.md) · [Revision](references/revision-pass.md)

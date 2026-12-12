@@ -1,16 +1,14 @@
-# What the type actually proves
+# What does the type guarantee?
 
-If you remove a type, what mistake can a specific caller now make? If the only cost is a less polished editor tooltip, start with inference.
+Infer local values and JSX parameters when their context is clear. An extracted handler may need the element's event type. If callers need only the value, pass it directly.
 
-## Where inference should stop
+Annotate `useState<Selection | null>(null)` to admit future selections. Specify a return type to keep a public shape stable or reject incompatible results. A narrower type can hide extra fields while the object still carries them. To keep fields private at runtime, return only the allowed ones.
 
-- JSX callback parameters, a local `filter` result, and `const canEdit = isOwner && !archived` usually read well without annotations. An extracted handler can lose contextual typing. Use the event type for the actual element or pass the extracted value to the caller.
-- In `useState<Selection | null>(null)`, the annotation describes future states. Give a parser or shared hook an explicit return type when callers need a stable public shape or the implementation must reject an incompatible result. A narrower type can hide extra fields from the caller while the object still carries them. If fields must stay private at runtime, return only the allowed fields.
-- `satisfies` checks a literal against a type and supplies context for inference. It works well for a complete label map over a closed set. In `{ open: false } satisfies { open: boolean }`, the field may retain the type `false`. Annotate a mutable field with the range of values it must accept. `as const` preserves literal types. `readonly` restricts writes through that type without freezing the runtime object.
+`satisfies` checks a literal and supplies context. It suits a complete label map. In `{ open: false } satisfies { open: boolean }` the field can remain `false`. Annotate mutable fields with their intended range. `as const` preserves literal types. `readonly` restricts writes through a type without freezing the object.
 
-## Leaving a title alone or clearing it
+## Keep, clear or replace?
 
-A form where an empty string always means no title may need only `string | null`. A partial update lets the user keep, clear, or replace a title. Using `raw.title ?? null` would collapse the first two intentions. This decoder handles one field of already parsed JSON. Its contract trims strings, rejects blank titles, and treats explicit null as a request to clear the title. Other decoders own the remaining fields.
+A simple form may need only `string | null`. In a partial update, `raw.title ?? null` would clear an omitted title. This decoder handles one field of parsed JSON. It trims replacements and rejects blanks.
 
 ```ts
 export type TitleChange =
@@ -42,16 +40,14 @@ export function toPatch(change: TitleChange): { title?: string | null } {
 }
 ```
 
-All invalid inputs here call for one response, rejection. If the UI needs to distinguish a corrupt record from a correctable field error, return a result that carries the reason. Skip a second decoder when the same owner has already checked an internal object. `Object.hasOwn` requires a compatible ES2022 runtime. The `in` check lets TypeScript narrow the object to one with the field. Reuse an existing project decoder when it covers the contract.
+The `in` check narrows the type. `Object.hasOwn` requires ES2022 support. Reuse an existing decoder where possible.
 
-**Check the outgoing request.** For `{}` the body omits the key. For `{title: null}` the key is present with null. For `{title: " A "}` it contains the normalized value. An array, `{title: 7}`, and an empty title must never reach the write. Use independent literal expectations.
+Check the wire result. Expect `{}` for omission, `{title: null}` for clearing and `{title: "A"}` for `{title: " A "}`. Reject arrays, numeric titles and blanks before writing. Distinguish invalid syntax, shape or field errors when recovery or diagnostics differ.
 
-## Where trust ends
+## Where does trust begin?
 
-Treat JSON, navigation history, persisted snapshots, and window messages as untrusted where they enter the application. Distinguish malformed text from an invalid value when it changes recovery or diagnostics. An annotation, assertion, or `satisfies` applied to `any` does not validate input. A hand-written `is` predicate can also be wrong. Check message origin, the expected source window where relevant, and authorization separately from shape. Enforce agreed limits on large inputs before expensive parsing where possible.
+Check untrusted JSON, persisted data, navigation and messages at entry. Neither a type assertion nor `satisfies` on `any` validates input. A custom type predicate can be wrong. Check origin, expected sender and authorization separately from shape. Apply agreed limits before expensive parsing where possible.
 
-Use the decoder's output when it normalizes, strips, or supplies fields. [Bluesky's reader](https://github.com/bluesky-social/social-app/blob/3677c9887360bb06f4d5652a7b654c3ef498231f/src/state/persisted/schema.ts#L193-L219) checks the shape and returns the original object. That works only when the caller can use the input unchanged. Decide what a failed check discards — a field, a record, or an entire snapshot.
+Use the decoder's output when it transforms data. [Bluesky's reader](https://github.com/bluesky-social/social-app/blob/3677c9887360bb06f4d5652a7b654c3ef498231f/src/state/persisted/schema.ts#L193-L219) returns the original object after checking it, appropriate only when the input can be used unchanged. Decide whether failure invalidates a field, record or snapshot. Handle unknown external values before mapping them to a closed union. Keep internal cases exhaustive and never infer success from an unknown value.
 
-Adding a variant to a closed internal union should force a review of the relevant branches. Handle unfamiliar external values before converting to the internal type. Never infer success from an unknown value.
-
-[TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Assertions and inference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions) · [Contextual typing with satisfies](https://github.com/microsoft/TypeScript/issues/55189#issuecomment-1656305849) · [Verifying a message sender](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns)
+[Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Assertions and inference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions) · [Contextual typing](https://github.com/microsoft/TypeScript/issues/55189#issuecomment-1656305849) · [Message senders](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns)

@@ -1,14 +1,10 @@
 # Why does this happen now?
 
-Identify what caused the change. Two different reasons can lead to the same loading function. Each has a natural home.
+Derive the view from current inputs during render. Keep writes, subscription setup and ad hoc client requests outside it. Use supported render-time reads such as [async Server Components](https://react.dev/reference/rsc/server-components#async-components-with-server-components) where available.
 
-| Cause | Approach |
-|---|---|
-| Current inputs already determine what to show | Calculate it during render. Use a pure function for a complex decision and consider a reducer for coupled transitions. Keep writes, subscription setup, and ad hoc client requests out of render. Use supported render-time reads such as [async Server Components](https://react.dev/reference/rsc/server-components#async-components-with-server-components) where available. |
-| A user confirmed publication, chose a row, or downloaded a file | Use the handler or the project's form action. Capture the target and payload at that moment. |
-| An external object must stay in sync while a particular screen is visible | Use a subscription, router, data library, or an effect with its own cleanup. Direct entry and history restoration should work too. |
+When the user confirms an action, capture its target and payload in the handler or form action. When an external system must follow the visible screen even on direct entry or Back, check the router, data library and existing subscriptions before adding an effect.
 
-## A visible folder and an explicit command
+## Watching a folder and marking mail read
 
 ```tsx
 import { useEffect } from "react";
@@ -35,16 +31,16 @@ export function Inbox({ folderId, unread, watch, onMarkRead }: InboxProps) {
 }
 ```
 
-`watch` returns an unsubscribe function for that exact folder. Direct entry starts observation. A folder change releases the previous subscription. A new count does not mark mail as read. If `watch` changes identity on every render, find where the resource is created. Removing a dependency to silence a warning risks stale behavior. If a shared subscription already supplies these data, remove the redundant subscription.
+`watch` returns cleanup for that folder. Switching folders releases the previous subscription. Updating the count never marks mail read. If `watch` changes on every render, inspect its owner. Keep reactive dependencies so a new account can replace the subscription even when the folder ID stays the same. Remove a redundant subscription when a shared source already supplies the data.
 
-**New requirement.** Opening a folder from any route should record a view. That has a different cause from clicking the command. Check for an existing navigation event and the applicable deduplication rule. An effect cannot guarantee exactly-once delivery. Leave the unread count alone unless the product links the two actions.
+If opening the folder must record a view, check existing navigation events and deduplication rules. An effect cannot guarantee exactly-once delivery. Keep reading mail a separate action unless the product links them.
 
-## Common simplification mistakes
+## Which value and resource survive?
 
-- A handler sees a render snapshot. Use an updater or reducer when the change must include earlier queued updates. A [single update from the current event's snapshot](https://react.dev/reference/react/useState#is-using-an-updater-always-preferred) can use the value directly. Keep requests out of updater functions. Pure calculations must leave props, state, and cached objects unchanged.
-- Prefer the existing integration for an external source that exposes a subscription and snapshot. For a custom external store, consider `useSyncExternalStore`. Look at route loaders and cache keys before adding a fetch effect. A custom effect needs rules for cancellation and stale responses.
-- Release the resource captured by each effect on dependency change and unmount. Exercise setup → cleanup → setup. An “already ran” flag can leave the second setup without a resource. For intervals, subscriptions, and DOM objects, check the number of live resources after the transition.
-- `useLayoutEffect` can be appropriate for synchronizing with the DOM before paint. For server rendering, keep the initial HTML consistent with the first client render. Put browser-only data and interaction code on the appropriate side of the runtime boundary.
-- `useMemo` and `useCallback` are optimizations. Use them where avoiding work or keeping an identity stable helps a consumer, such as a memoized child, a subscription, or a [custom hook caller](https://react.dev/reference/react/useCallback#optimizing-a-custom-hook). Give the actual owner responsibility for resource lifetime.
+A handler sees a render snapshot. A [single event update](https://react.dev/reference/react/useState#is-using-an-updater-always-preferred) may use it directly. Use an updater or reducer to include earlier queued changes. Keep requests out of updaters and leave props, state and cached objects unchanged.
 
-[React on when effects are useful](https://react.dev/learn/you-might-not-need-an-effect) · [Cleanup and dependencies](https://react.dev/reference/react/useEffect) · [External stores](https://react.dev/reference/react/useSyncExternalStore) · [Hydration](https://react.dev/reference/react-dom/client/hydrateRoot) · [Grafana review](https://github.com/grafana/grafana/pull/120467#discussion_r2962317709) and [two reasons to load](https://github.com/grafana/grafana/blob/ec3827db9f5608851a20cb4084513d68b6affea0/public/app/features/datasources/components/SuggestedDashboardsLoader.tsx#L145-L154)
+Release the captured resource on dependency change and unmount. Count live subscriptions or timers after setup → cleanup → setup. An “already ran” flag can leave the second setup empty. Consider `useSyncExternalStore` for custom stores. A fetch effect needs cancellation and stale-response rules.
+
+Use `useLayoutEffect` for necessary DOM work before paint. Match server HTML to the initial client render. Keep browser-only work on the client. Use `useMemo` and `useCallback` when avoiding work or preserving identity helps a consumer such as a subscription or [hook caller](https://react.dev/reference/react/useCallback#optimizing-a-custom-hook). Leave resource lifetime with its owner.
+
+[When effects help](https://react.dev/learn/you-might-not-need-an-effect) · [Cleanup](https://react.dev/reference/react/useEffect) · [External stores](https://react.dev/reference/react/useSyncExternalStore) · [Hydration](https://react.dev/reference/react-dom/client/hydrateRoot) · [Grafana review](https://github.com/grafana/grafana/pull/120467#discussion_r2962317709) and [two reasons to load](https://github.com/grafana/grafana/blob/ec3827db9f5608851a20cb4084513d68b6affea0/public/app/features/datasources/components/SuggestedDashboardsLoader.tsx#L145-L154)

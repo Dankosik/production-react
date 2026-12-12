@@ -1,15 +1,9 @@
-# Self-review after the first passing checks
+# Check your own change
 
-Stay in the current session and review the changed area. Focus on the actual risk introduced by the change. Establish correctness before polishing readability. Give a separate editor the verified snapshot if one is assigned.
+Stay in this session. Look for an error that could survive the passing checks. Choose the transition at risk. Settle both requests, edit one of two invalid fields, try an incomplete empty page, or change a subscription and unmount. At a data boundary, try both accepted and rejected inputs.
 
-## Test the edge of the promise
+Check that the intended action still works. Suppressing every navigation also prevents duplicate redirects. Reproduce in-scope defects with a failing regression, fix the cause and verify the result. Report unrelated risks separately.
 
-What can break while the demonstration still looks right? For a race fix, settle both operations. For a form correction, edit one field after another has failed. For a list, try an empty page in an incomplete result. After moving a button, check form submission and actual focus. For an effect, change a dependency and unmount. At a data boundary, try an existing valid input and a relevant invalid one.
+If a separate editor is assigned, hand off the passing snapshot. Otherwise reread the call and body. Can the next maintainer find the rule in one place? Remove redundant state, reunite a split command or move repeated cleanup to its owner when that improves the answer. Follow project comment conventions.
 
-Distinguish symptom removal from a successful action. Disabling all navigation also prevents a duplicate redirect. For an in-scope defect, reproduce it with a regression and fix its cause. Report out-of-scope risks separately.
-
-## Then reread the call and implementation
-
-Can a reader at the call site predict where to make the next change? Remove a duplicate representation of a fact when it has no independent transition. Bring a short rule back next to JSX if extraction split a single command. Separate responsibilities if callers are coordinating cleanup and retries themselves. Follow the project's comment conventions.
-
-Stop polishing when the next edit would change the contract or express only a personal preference. Check the final diff and relevant tests. Name any unverified behavior that could affect the decision.
+Stop at the contract boundary or a matter of preference. Check the final diff, rerun affected checks and name material gaps.

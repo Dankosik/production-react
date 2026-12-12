@@ -1,10 +1,10 @@
-# Which defect should this test catch?
+# Which mistake would this test catch?
 
-Choose a real action and the smallest boundary that exposes its consequence. A pure function may suffice for parsing a number. Tab order, form reset, and label association need a DOM. Observe the network boundary to verify POST count and request bodies. The actual number of server operations needs server evidence. Preserve the project's required test layers.
+Use the smallest boundary that exposes the consequence. Parsing may need only a function. Tab order, reset and labels need a DOM. Observe requests for POST count and bodies. Server effects need server evidence. Preserve required test layers.
 
-## A test that distinguishes two behaviors
+## What happens to the other field?
 
-This example uses Vitest with a DOM environment, React JSX, Testing Library, and jest-dom matchers. The form has errors for two independent fields. Editing the title should preserve the city error. Save the [TextField example](recovery-focus.md) beside the test as `recovery-focus.tsx`.
+Save [TextField](recovery-focus.md) as `recovery-focus.tsx` beside this test. Use Vitest with a DOM environment, React JSX, Testing Library and jest-dom.
 
 ```tsx
 import "@testing-library/jest-dom/vitest";
@@ -72,17 +72,15 @@ it("keeps the hint and the other field's error after an edit", async () => {
 });
 ```
 
-Replacing targeted cleanup with `setErrors({})` should fail the city checks. Removing `aria-invalid` entirely should fail the initial title check. A negative assertion after editing would miss that defect. In product tests, render the actual error owner and exercise the real failure path. This example starts with errors already present and makes no claim about response decoding.
+`setErrors({})` should fail the city checks. Removing `aria-invalid` entirely should fail the initial title check. A negative assertion after editing misses that defect. This fixture starts with errors present. Exercise the real owner and response path in product tests.
 
-## Tell a late response from a current one
+## Has the old response actually been processed?
 
-1. Hold the response at a controlled point on the real boundary. Release A only after observing request start. For a controlled `open`, render closing and reopening separately. Exercise pending Escape behavior as a separate user action.
-2. Enter different text in B. Check submission availability **before** A completes. For a cache bug, seed two distinct entries. Include a control where A finishes without switching forms.
-3. Settle A with success or failure. Wait for an observable sign that the response has been processed. Otherwise a negative assertion may pass early. Type another character in B without clicking again. Check text, focus, absence of an unrelated message, and the original record. Check that a genuine error appears in the active form.
-4. If attempts may overlap, start another and vary completion order. Distinguish two synchronous submissions, two physical clicks, and a retry after failure. They exercise different guarantees.
+1. Observe request A starting and hold its response. For controlled reopening, render closed and open separately. Test Escape during submission separately.
+2. Type different text in B. Check submission availability before A settles. Seed distinct cache entries when their ownership matters.
+3. Release A with success or failure. Wait for evidence of processing before asserting absence. Type another character without clicking. Check text, focus, messages and the original record. Repeat without switching to prove current errors still appear.
+4. Vary completion order when attempts can overlap. Synchronous reentry, double-click and retry after failure exercise different promises.
 
-Use independent expected values and fresh caches across tests. Control time for timers. After leaving, verify that canceled work has no effect and required background work, such as a [pending autosave](https://github.com/grafana/grafana/blob/9d88b7693d58efd43d8ed3b55e99d8121e0c12a4/public/app/features/notebook/scene/NotebookAutosave.test.ts#L389-L414), still completes. Explicitly exercise repeated setup when the lifecycle matters. Avoid replacing the hook under test with a stub that guarantees the expected result.
+Use independent expectations, fresh caches and controlled clocks. Exercise repeated setup when relevant. After leaving, canceled work should have no effect and required work such as a [pending autosave](https://github.com/grafana/grafana/blob/9d88b7693d58efd43d8ed3b55e99d8121e0c12a4/public/app/features/notebook/scene/NotebookAutosave.test.ts#L389-L414) should complete. Keep the behavior under test real. For compatibility, exercise an existing caller.
 
-If the absence of an error matters, verify that a real error **is visible**. If focus matters, check the target and the next action. If compatibility matters, exercise an existing caller. A useful test can pass on two correct implementations while still catching a concrete failure.
-
-[Testing Library on interaction](https://testing-library.com/docs/user-event/intro/) · [Gutenberg's test for both focus targets](https://github.com/WordPress/gutenberg/blob/58a6666f3b46eb129d99aa1ab2008564a23dd03b/test/e2e/specs/admin/guidelines.spec.js#L536-L618)
+[Testing Library](https://testing-library.com/docs/user-event/intro/) · [Gutenberg focus tests](https://github.com/WordPress/gutenberg/blob/58a6666f3b46eb129d99aa1ab2008564a23dd03b/test/e2e/specs/admin/guidelines.spec.js#L536-L618)
