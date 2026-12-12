@@ -1,18 +1,10 @@
-# How the user continues
+# What can the user do after failure?
 
-Classify a failure by the next action available. Check that the user can continue with a pointer, with the keyboard, and by identifying controls through accessible names. For a form, pay attention to retained values, error placement, and focus after the next step.
+Preserve the information needed for the next action. For a version conflict, keep edits and show what changed so the user can compare or reload. For an uncertain write, explain what remains unknown and offer the permitted status check or retry. Withdraw inaccessible data on access or identity changes. Retain drafts only where allowed.
 
-| Outcome | Preserve | Next action |
-|---|---|---|
-| Field error | Typed text, unrelated errors, and the hint | Display the error and associate it with the field. Reveal a collapsed section before moving focus into it. |
-| Version conflict | The user's edits and information about what changed | Offer comparison or reload according to product policy. Avoid silently overwriting someone else's version. |
-| Unknown write outcome | Enough information for an authorized status check or retry | Explain uncertainty. Distinguish retrying a write from refreshing data. |
-| Access revoked or identity changed | Visibility and retention boundaries | Remove inaccessible data. Keep input only where permitted. |
-| Dialog trigger removed | A logical place in the workflow | Choose a neighboring row, the list, or an explicit next action. On failure, the original trigger often still exists. |
+## Can the user correct the input?
 
-With a function `action` or `formAction`, a submission can complete without throwing even when validation fails. React then [resets uncontrolled fields to their defaults](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action). To preserve values the user needs for correction, control those inputs or use the submitted values as their new defaults. Check what remains in the fields after the error appears.
-
-## A field with an independent hint and error
+A function `action` or `formAction` can resolve with validation errors. React then [resets uncontrolled fields to their defaults](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action). Control the inputs or use submitted values as new defaults. Check their contents after the error appears.
 
 ```tsx
 import { useId } from "react";
@@ -49,14 +41,14 @@ export function TextField({ label, value, hint, error, onChange }: FieldProps) {
 }
 ```
 
-With two instances, each field must reference its own elements. The form changes the value and removes only the error that no longer applies. The hint remains part of the description. If validation depends on two fields, reevaluate that relationship. Keep internal diagnostics, raw server errors, and secrets out of the description. For multiple errors, decide the priority and purpose of the summary. Several live regions announcing the same text can cause repeated speech.
+Each instance needs its own associations. Keep the hint and unrelated errors when editing. Reevaluate dependent fields together. Reveal hidden sections before focusing an invalid field. Keep raw server errors, diagnostics and secrets out of descriptions. Avoid repeated announcements from overlapping live regions.
 
-## What markup tells you
+Use native links for navigation and buttons for actions. Handle submission on the form. Give secondary buttons `type="button"` unless the primitive supplies it. Trace names, refs and handlers through wrappers. Name icon buttons by action in context. Check pointer, Enter and Space behavior where applicable.
 
-Choosing a link or a button sets expectations for navigation, Enter, Space, and form submission. Inside a form, give secondary actions `type="button"` if the primitive does not already do so. Handle submission on the form itself. Trace the ref, semantics, accessible name, and handlers through wrappers to the actual element. Give each icon button an accessible name that identifies the action in context. Reuse existing keyboard interaction primitives.
+## Where does focus go?
 
-For a [modal dialog](https://www.w3.org/TR/wai-aria-1.2/#aria-modal), verify its accessible name and that users cannot interact with the background. Check the [APG keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) for initial focus, Tab and Shift+Tab containment, Escape, an explicit close control, and focus return. If closing must wait, explain why and keep a [keyboard-accessible way to recover](https://www.w3.org/TR/WCAG22/#no-keyboard-trap) even if the request stalls. A shared focus action in `finally` can conceal different requirements for success and failure.
+A [modal dialog](https://www.w3.org/TR/wai-aria-1.2/#aria-modal) needs an accessible name and an inert background. Check the [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) for initial focus, Tab and Shift+Tab containment, Escape, an explicit close control and focus return. If closing must wait, explain why and preserve [keyboard recovery](https://www.w3.org/TR/WCAG22/#no-keyboard-trap) even if the request stalls.
 
-**Counterexample.** “Focus left Delete” passes if focus falls to the document body. Check the actual target. For a “Go to form” action, try both modes when a plan selector can replace the amount input. Scrolling alone does not move keyboard focus. For dynamic lists, also check the next Tab.
+After failed deletion, the trigger may still exist. After success, choose a surviving row or logical next action. A shared focus call in `finally` can hide this difference. “Focus left Delete” also passes when focus falls to the body. Check the actual target and next Tab. For a jump to a form, try both amount and plan modes. Scrolling alone cannot move focus.
 
-[React useId](https://react.dev/reference/react/useId) · [Gutenberg review of finally](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3861146662) · [The agreed focus targets](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3862605603) · [Why a weak assertion would miss lost focus](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3870044126)
+[React useId](https://react.dev/reference/react/useId) · [Gutenberg review](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3861146662) · [Agreed targets](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3862605603) · [Weak assertion](https://github.com/WordPress/gutenberg/pull/80306#discussion_r3870044126)

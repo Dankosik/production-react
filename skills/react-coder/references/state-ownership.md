@@ -1,16 +1,12 @@
-# State ownership and lifetime
+# When can two values differ?
 
-When two values look alike, ask when they can **legitimately differ**. If they never do, one is probably derived. If they can, give each a clear update point. Consider navigation back, address changes, reopening, and server refresh.
+Derive one value from another when they always agree. If they can legitimately diverge, identify who changes and resets each.
 
-| Value | Possible owner | Transition to check |
-|---|---|---|
-| Text still being typed | The field or form | Intermediate input survives until the user applies it |
-| An applied, shareable filter | Validated route parameters | Direct links, Back, and Forward restore the intended result |
-| The last confirmed result | The existing loader or cache keyed by resource, arguments, and access scope | Failures, refreshes, and context switches never relabel old rows as new |
-| The selected row | An ID held by the nearest consumer of the current list | A rename appears immediately. A missing row has an explicit outcome |
-| A change awaiting submission | The attempt owner that captured the target, version, and payload | Further edits cannot change the submitted body |
+- The form owns intermediate input. Validated URL parameters can own a shareable filter restored by direct links, Back and Forward.
+- The loader or cache owns results by resource, arguments and access scope. Keep a selection by ID when it should reflect the latest row. Handle disappearance explicitly.
+- The attempt owns the submitted target, version and payload. Later editing must leave that snapshot intact.
 
-## Two forms, two different promises
+## When should the field reset?
 
 ```tsx
 import { useState } from "react";
@@ -50,20 +46,20 @@ export function SearchPage(props: SearchProps) {
 }
 ```
 
-`LiveFilter` requires its owner to accept the new field value synchronously. This works well for local filtering. Delayed navigation or normalization can cause lost input. In `SearchDraft` typing does not affect results until submission. The example `SearchPage` deliberately resets the **entire** form, including focus, when the applied query changes. Paging through the same search preserves the draft. Reapplying the same query will leave any extra whitespace in the field.
+`LiveFilter` needs its owner to accept text synchronously. Delayed navigation or normalization can lose keystrokes. `SearchDraft` applies input on submit. `SearchPage` resets the entire form and focus when the applied query changes. Paging preserves the draft. Submitting the same query again leaves extra spaces in the field.
 
-**When to choose differently.** If the field should retain focus after submission or the form contains unrelated input, keep the form key stable. Update the relevant field in the acceptance handler or through the navigation owner. Decide separately what happens to an unsaved draft on external navigation. Avoid copying every new response object into local text. To recover input after leaving, put the draft under an owner that outlives the screen and defines its access scope and cleanup.
+To keep focus or unrelated fields, keep the form key stable. Update the field on acceptance. Decide separately how external navigation affects edits. To recover drafts after leaving, choose a longer-lived owner with explicit access and cleanup rules.
 
-## Distinguish acknowledgement from external navigation
+## Did the user navigate or did the server acknowledge?
 
-Suppose the user submitted “coffee” and then typed “ beans”. A late acknowledgement of “coffee” should not silently discard the new input. Comparing consecutive query strings alone cannot distinguish that acknowledgement from a separate history transition. Check the router's events or navigation IDs. If needed, match the acknowledgement to the submitted snapshot and edit revision. A synchronous owner may need none of this machinery.
+Submit “coffee”, then type “ beans”. A late acknowledgement of “coffee” must preserve newer input. Query strings alone cannot distinguish this from a history change. Use navigation events or match the submitted snapshot and edit revision when needed. A synchronous owner may need neither.
 
-If the field must reset but its DOM node must survive, and updates arrive only through props, React permits a [conditional adjustment to the component's own state](https://react.dev/reference/react/useState#storing-information-from-previous-renders) when a previous value changes. The condition must become false on the next render. Keep commands and parent updates out of this branch. First consider direct calculation or an explicit event.
+Prefer deriving a value or handling an event. If only props signal a reset and the DOM node must survive, React permits a [conditional update of the component's own state](https://react.dev/reference/react/useState#storing-information-from-previous-renders). The condition must become false on the next render. Keep commands and parent updates out of it.
 
-## Identity may already be available
+## Which identity matters?
 
-- An entity has an ID. Reopening it may create a new session. Retrying a command may preserve its idempotency key. Add these distinctions when the scenario requires them. Remounting can provide sufficient isolation when no external consequences remain.
-- A stable list `key` belongs to the record. Editable text, random numbers, positions in a sortable list, and `useId` are poor choices. When a target changes, reset the smallest subtree that must start over.
-- When writing the URL, preserve unrelated parameters according to the route contract. Add a history entry when users should be able to return to the previous selection. Replacing the current entry may suit normalization. Keep sensitive data out of URLs and persistent storage unless explicitly appropriate.
+Reopening one entity can start a new session. Retrying one command may keep its idempotency key. Reset only the subtree that must start over. A remount may suffice when no external consequences remain.
 
-[Sentry's pagination and draft reset bug](https://github.com/getsentry/sentry/pull/130601) · [Checking the URL and input together](https://github.com/getsentry/sentry/blob/139e84af8960da7e99ae4344ef211e17881e1c09/static/gsAdmin/views/invoiceComparison.spec.tsx#L151-L179) · [Controlled inputs](https://react.dev/reference/react-dom/components/input) · [Choosing state structure](https://react.dev/learn/choosing-the-state-structure)
+Key sortable rows by stable record identity. Avoid editable text, random numbers, positions and `useId`. Preserve unrelated URL parameters as required. Add history for steps users should revisit and consider replacement for normalization. Keep sensitive data out of URLs and persistent storage unless explicitly appropriate.
+
+[Sentry's draft reset](https://github.com/getsentry/sentry/pull/130601) · [URL and input test](https://github.com/getsentry/sentry/blob/139e84af8960da7e99ae4344ef211e17881e1c09/static/gsAdmin/views/invoiceComparison.spec.tsx#L151-L179) · [Controlled inputs](https://react.dev/reference/react-dom/components/input) · [State structure](https://react.dev/learn/choosing-the-state-structure)

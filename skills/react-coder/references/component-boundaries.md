@@ -1,10 +1,10 @@
-# What belongs together
+# What belongs together?
 
-Follow one action from availability to outcome. If you have to jump between a group of selectors, a block of handlers, and distant JSX, bring the conditions, action, and view under one owner. Try it in the same file first. Moving code into a different folder does little when callers must still remember the order of operations.
+Follow one action from permission to outcome. If its condition, handler and JSX are far apart, bring them together. Try the same file first.
 
-## A job list
+## Who decides whether a job can pause?
 
-One command can stay inline. An external handler opens the editor. The row owns its label and layout. The screen owns the queue and job status.
+The row owns its label. The screen owns job status and opens the editor. A hook forwarding `onEdit(job.id)` would hide a simple call.
 
 ```tsx
 type Job = { readonly id: string; readonly name: string };
@@ -25,9 +25,7 @@ export function JobRow({ job, onEdit }: RowProps) {
 }
 ```
 
-Extracting `useJobActions(job, onEdit)` just to return the same call under a new name leaves the reader wondering whether it also checks permissions. The direct call already answers that question.
-
-**Now pausing has rules of its own.** A user can pause a running job. The command stays visible during submission. The parent establishes permission and supplies `pending`. The button decides how that state affects its label and availability.
+For pause, the parent supplies permission and pending state. The button decides how waiting affects its label and availability.
 
 ```tsx
 type PauseProps = {
@@ -45,21 +43,15 @@ export function PauseButton({ jobName, pending, onPause }: PauseProps) {
 }
 ```
 
-Keep the branch in the row if this is the whole rule and it reads clearly there. A separate component becomes more useful when it owns a reason for unavailability, confirmation, or repeated behavior. Keep the decision to accept the command with the operation owner. Other controls can trigger it even if this button is disabled. After extraction, verify that keyboard behavior, refs, and forwarded handlers reach the actual element.
+Keep this branch inline if it reads clearly there. A separate component earns its place when it owns confirmation, a reason for unavailability or repeated behavior. The operation owner still decides whether to accept the command. Another control may trigger it. Check that refs, handlers and keyboard behavior reach the real element after extraction.
 
-## Choose a boundary by the responsibility it takes on
+## What would callers have to remember without this boundary?
 
-| What changes | A useful boundary | When to keep it local |
-|---|---|---|
-| A path normalization rule | A pure function with explicit inputs | One obvious expression is already clear at the call site |
-| A section has its own visibility rules, controls, and interactions | A component near the route | A child merely forwards props while the decisions remain scattered above it |
-| A subscription starts, a request supersedes another, or observation stops | A hook that owns setup, replacement, and cleanup | The work is a pure transformation or an alias for a library method |
-| Siblings edit the same selection | The closest common owner passes down a value and an action | A new context or store would introduce a lifecycle for one handoff |
+- Use a pure function for a shared transformation. Keep one clear expression near its use.
+- Extract a component when a section has its own visibility rules and interactions. Avoid a forwarding layer that leaves every decision in the parent.
+- Use a hook when it owns setup, replacement and cleanup. Each call has separate local state. Calls can share context, an [external store](https://react.dev/reference/react/useSyncExternalStore) or a cache.
+- Lift a shared selection or attempt to the nearest common owner with the right lifetime. A single handoff rarely warrants a new store.
 
-Each call to a custom hook has its own local state. Calls can still read the same context, [external store](https://react.dev/reference/react/useSyncExternalStore), or cache. Lift a shared attempt to an owner with the right lifetime.
+Keep component types stable when state must survive. Defining a component inside its parent creates a new type each render. Use module scope or inline static JSX. Preserve existing exports and build boundaries. Check whether each app can afford a shared runtime dependency.
 
-If a child's state must survive parent renders, keep its component type stable. Defining it at module scope works. A nested component definition creates a new type each render. A static fragment can stay inline.
-
-Preserve public exports and build boundaries when reorganizing a module. Shared behavior does not imply a shared runtime dependency across applications. Imagine removing the abstraction. Which invariant would each caller have to remember again?
-
-[Mattermost review of menu item boundaries](https://github.com/mattermost/mattermost/pull/29917#discussion_r1937635791) · [Merged code](https://github.com/mattermost/mattermost/blob/502506a5171b03381d49dcb52985d8d498cce8fc/webapp/channels/src/components/sidebar/sidebar_header/sidebar_team_menu.tsx#L232-L277) · [When a function is enough](https://github.com/mattermost/mattermost/blob/4255e31412918b85e37cd9ec4bbc0e844aca3cf7/webapp/channels/src/components/settings_sidebar/settings_sidebar.tsx#L29-L44) · [React custom hooks](https://react.dev/learn/reusing-logic-with-custom-hooks)
+[Mattermost menu review](https://github.com/mattermost/mattermost/pull/29917#discussion_r1937635791) · [Merged code](https://github.com/mattermost/mattermost/blob/502506a5171b03381d49dcb52985d8d498cce8fc/webapp/channels/src/components/sidebar/sidebar_header/sidebar_team_menu.tsx#L232-L277) · [A plain function](https://github.com/mattermost/mattermost/blob/4255e31412918b85e37cd9ec4bbc0e844aca3cf7/webapp/channels/src/components/settings_sidebar/settings_sidebar.tsx#L29-L44) · [Custom hooks](https://react.dev/learn/reusing-logic-with-custom-hooks)
