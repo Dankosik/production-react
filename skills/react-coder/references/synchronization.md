@@ -10,7 +10,9 @@ If opening the folder must record a view, check existing navigation events and d
 
 A handler sees a render snapshot. A [single event update](https://react.dev/reference/react/useState#is-using-an-updater-always-preferred) may use it directly. Use an updater or reducer to include earlier queued changes. Keep requests out of updaters and leave props, state and cached objects unchanged.
 
-Release the captured resource on dependency change and unmount. Count live subscriptions or timers after setup → cleanup → setup. An “already ran” flag can leave the second setup empty. Consider `useSyncExternalStore` for custom stores. A fetch effect needs cancellation and stale-response rules.
+Which change replaces the resource, and which only changes what the next event should do? A new account can replace a [subscription to the same folder](render-effects.md). A notification preference may apply only when the next message arrives. Keep the resource's dependencies visible when separating [event logic](https://react.dev/reference/react/useEffectEvent) from an effect.
+
+Release the captured resource on dependency change and unmount. After setup → cleanup → setup, check both the number and identity of live subscriptions or timers. An “already ran” flag can leave the second setup empty. Consider `useSyncExternalStore` for custom stores. A fetch effect needs cancellation and stale-response rules.
 
 Use `useLayoutEffect` for necessary DOM work before paint. Match server HTML to the initial client render. Keep browser-only work on the client. Use `useMemo` and `useCallback` when avoiding work or preserving identity helps a consumer such as a subscription or [hook caller](https://react.dev/reference/react/useCallback#optimizing-a-custom-hook). Leave resource lifetime with its owner.
 
