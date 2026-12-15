@@ -2,7 +2,7 @@
 
 Use the smallest boundary that exposes the consequence. Parsing may need only a function. Tab order, reset and labels need a DOM. Observe requests for POST count and bodies. Server effects need server evidence. Preserve required test layers.
 
-Assert the original error before its removal, then verify unrelated errors survive. Exercise the real owner and response path.
+A missing error after an edit also fits a form that never showed it. Assert the error first, then check its removal and the survival of unrelated errors. Exercise the real owner and response path.
 
 ## Has the old response actually been processed?
 

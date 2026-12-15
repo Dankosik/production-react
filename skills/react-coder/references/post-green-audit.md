@@ -4,6 +4,6 @@ Continue in this session from the verified snapshot. Keep the caller, tests and 
 
 Check that the intended action still works. Suppressing every navigation also prevents duplicate redirects. Reproduce in-scope defects with a failing regression, fix the cause and verify the result. Report unrelated risks separately.
 
-If a separate editor is assigned, hand off the passing snapshot. Otherwise reread the call and body. Can the next maintainer find the rule in one place? Remove redundant state, reunite a split command or move repeated cleanup to its owner when that improves the answer. Follow project comment conventions.
+If a separate editor is assigned, hand off the passing snapshot. Otherwise reread the call and body. Could someone fixing this screen change a second screen by accident? Share the rule both must follow and leave local exceptions visible where they apply. Remove redundant state, reunite a split command or move repeated cleanup to its owner when that improves the answer. Follow project comment conventions.
 
 Stop at the contract boundary or a matter of preference. Check the final diff, rerun affected checks and name material gaps.
