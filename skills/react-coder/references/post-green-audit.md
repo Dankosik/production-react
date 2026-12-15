@@ -1,6 +1,6 @@
 # Check your own change
 
-Stay in this session. Look for an error that could survive the passing checks. Choose the transition at risk. Settle both requests, edit one of two invalid fields, try an incomplete empty page, or change a subscription and unmount. At a data boundary, try both accepted and rejected inputs.
+Continue in this session from the verified snapshot. Keep the caller, tests and raw results available. Reopen a guide only for a new question or lost context. Look for an error that could survive the passing checks. Choose the transition at risk. Settle both requests, edit one of two invalid fields, try an incomplete empty page, or change a subscription and unmount. At a data boundary, try both accepted and rejected inputs.
 
 Check that the intended action still works. Suppressing every navigation also prevents duplicate redirects. Reproduce in-scope defects with a failing regression, fix the cause and verify the result. Report unrelated risks separately.
 

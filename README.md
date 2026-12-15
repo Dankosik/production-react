@@ -4,7 +4,7 @@
 
 **A coding agent skill for React with TypeScript.** It helps an agent choose between implementations that both work today, then check whether the next change will preserve the user's work.
 
-A save completes after someone has reopened the same editor. Should the application refresh the list? Close the dialog? Show the error? Three decisions, each with a different owner. The [async actions guide](skills/react-coder/references/async-actions.md) walks through the distinction, including what happens if a confirmed write is followed by a failed refresh.
+A save completes after someone has reopened the same editor. Should the application refresh the list? Close the dialog? Show the error? Three decisions, each with a different owner. The [async actions guide](skills/react-coder/references/completion.md) walks through the distinction, including what happens if a confirmed write is followed by a failed refresh.
 
 ## Install
 
@@ -26,19 +26,19 @@ You can also copy the entire [skills/react-coder](skills/react-coder) directory 
 
 ## What the skill covers
 
-The [entry point](skills/react-coder/SKILL.md) routes each question to a short reference. Open only what matters for the task.
+The [entry point](skills/react-coder/SKILL.md) pairs each decision guide with a separate, tested example. Start with the guide and open the example when the concrete case applies.
 
 | Decision | Guide |
 | --- | --- |
-| What does the compiler actually guarantee? | [Type design](skills/react-coder/references/type-design.md) |
-| Should callers pass a handler, a mode, or a slot? | [Component APIs](skills/react-coder/references/component-api.md) |
-| Where should a function, component, or hook live? | [Component boundaries](skills/react-coder/references/component-boundaries.md) |
-| When should an error replace existing content? | [Branch order in TSX](skills/react-coder/references/tsx.md) |
-| Who owns a draft, route parameter, or server snapshot? | [State and identity](skills/react-coder/references/state-ownership.md) |
-| Why should this work run now? | [Render, events, and effects](skills/react-coder/references/render-effects.md) |
-| What can a late response still change? | [Async actions](skills/react-coder/references/async-actions.md) |
-| How can the user continue after failure? | [Recovery and focus](skills/react-coder/references/recovery-focus.md) |
-| Which mistake would make this test fail? | [Interaction tests](skills/react-coder/references/interaction-tests.md) |
+| What does the compiler actually guarantee? | [Type design](skills/react-coder/references/input-types.md) |
+| Should callers pass a handler, a mode, or a slot? | [Component APIs](skills/react-coder/references/caller-contract.md) |
+| Where should a function, component, or hook live? | [Component boundaries](skills/react-coder/references/responsibility.md) |
+| When should an error replace existing content? | [Branch order in TSX](skills/react-coder/references/view-state.md) |
+| Who owns a draft, route parameter, or server snapshot? | [State and identity](skills/react-coder/references/drafts.md) |
+| Why should this work run now? | [Render, events, and effects](skills/react-coder/references/synchronization.md) |
+| What can a late response still change? | [Async actions](skills/react-coder/references/completion.md) |
+| How can the user continue after failure? | [Recovery and focus](skills/react-coder/references/recovery.md) |
+| Which mistake would make this test fail? | [Interaction tests](skills/react-coder/references/verification.md) |
 
 Nine additional [workflow and review briefs](skills/react-coder/references/pipeline.md) support API design, independent review, regression testing, comparison, and editing. The agent follows your project's permissions and workflow. Routine work needs no team of agents.
 
