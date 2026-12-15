@@ -15,19 +15,19 @@ Start with a real caller and the project's instructions. Respect installed versi
 
 ## Which decision are you making?
 
-Open only the relevant references.
+Open the relevant guide. Read a worked example only when its specific case affects your choice.
 
-| Decision | Reference |
-| --- | --- |
-| Inference, validation, omission and null | [Types at the boundary](references/type-design.md) |
-| Props, callbacks, generics and slots | [Component APIs](references/component-api.md) |
-| Inline code, function, hook or component | [Responsibility](references/component-boundaries.md) |
-| Loading, failure, empty results and refresh | [Reading TSX](references/tsx.md) |
-| Drafts, URL, snapshots and resets | [State ownership](references/state-ownership.md) |
-| Calculation, command or synchronization | [Render and effects](references/render-effects.md) |
-| Late results, cancellation and retries | [Async actions](references/async-actions.md) |
-| Correcting input and restoring keyboard control | [Recovery and focus](references/recovery-focus.md) |
-| Proving the next user action | [Interaction tests](references/interaction-tests.md) |
+| Decision | Guide | Worked example |
+| --- | --- | --- |
+| Inference, validation, omission and null | [Types at the boundary](references/input-types.md) | [Keep, clear, replace](references/type-design.md) |
+| Props, callbacks, generics and slots | [Component APIs](references/caller-contract.md) | [Retry button or slot](references/component-api.md) |
+| Inline code, function, hook or component | [Responsibility](references/responsibility.md) | [Pause button](references/component-boundaries.md) |
+| Loading, failure, empty results and refresh | [Reading TSX](references/view-state.md) | [Refresh failure](references/tsx.md) |
+| Drafts, URL, snapshots and resets | [State ownership](references/drafts.md) | [Live filter or draft](references/state-ownership.md) |
+| Calculation, command or synchronization | [Render and effects](references/synchronization.md) | [Folder subscription](references/render-effects.md) |
+| Late results, cancellation and retries | [Async actions](references/completion.md) | [Rename and reopen](references/async-actions.md) |
+| Correcting input and restoring keyboard control | [Recovery and focus](references/recovery.md) | [Field associations](references/recovery-focus.md) |
+| Proving the next user action | [Interaction tests](references/verification.md) | [Two invalid fields](references/interaction-tests.md) |
 
 ## What should the code reveal?
 
