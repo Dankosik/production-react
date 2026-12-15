@@ -21,7 +21,7 @@ Open the relevant guide. Read a worked example only when its specific case affec
 | --- | --- | --- |
 | Inference, validation, omission and null | [Types at the boundary](references/input-types.md) | [Keep, clear, replace](references/type-design.md) |
 | Props, callbacks, generics and slots | [Component APIs](references/caller-contract.md) | [Retry button or slot](references/component-api.md) |
-| Inline code, function, hook or component | [Responsibility](references/responsibility.md) | [Pause button](references/component-boundaries.md) |
+| Shared rule, inline code, function, hook or component | [Responsibility](references/responsibility.md) | [Pause button and phone priority](references/component-boundaries.md) |
 | Loading, failure, empty results and refresh | [Reading TSX](references/view-state.md) | [Refresh failure](references/tsx.md) |
 | Drafts, URL, snapshots and resets | [State ownership](references/drafts.md) | [Live filter or draft](references/state-ownership.md) |
 | Calculation, command or synchronization | [Render and effects](references/synchronization.md) | [Folder subscription](references/render-effects.md) |

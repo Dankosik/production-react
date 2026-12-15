@@ -10,6 +10,8 @@ A `kind` tag selects the branch. `?: never` rejects a conflicting field even on 
 
 A parent can decline `onOpenChange(next)` by keeping `open` unchanged. `defaultOpen` initializes an uncontrolled dialog. Support both modes only for real callers.
 
+When a child and a wrapper handle the same gesture, check their call order. Which action can the child veto? Which callbacks still run? A click can count as an attempt even when the dialog stays closed. Check the primitive's contract before relying on `preventDefault()` to cancel its action.
+
 `onSave(draft)` requests a write. `onSaved(result)` reports confirmation. If the caller awaits completion, expose that in the type and handle rejection. A `() => void` callback can silently discard a Promise.
 
 Use `T` to connect `items: readonly T[]` with `onSelect: (item: T) => void`. Constrain only what the operation needs. Verify that `Pick` or `Omit` preserves meaningful union distinctions.

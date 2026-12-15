@@ -2,13 +2,13 @@
 
 Follow one action from permission to outcome. If its condition, handler and JSX are far apart, bring them together. Try the same file first.
 
-Keep the operation owner responsible for accepting a command, even when controls are extracted.
+Keep the operation owner responsible for accepting a command. Several controls may trigger it.
 
-Keep a clear local branch inline. A separate component earns its place when it owns confirmation, a reason for unavailability or repeated behavior. The operation owner still decides whether to accept the command. Another control may trigger it. Check that refs, handlers and keyboard behavior reach the real element after extraction.
+Keep a clear local branch inline. A separate component earns its place when it owns confirmation, a reason for unavailability or repeated behavior. Check that refs, handlers and keyboard behavior reach the real element after extraction.
 
 ## What would callers have to remember without this boundary?
 
-- Use a pure function for a shared transformation. Keep one clear expression near its use.
+- Keep a clear expression near its use. Name a pure function when its name lets readers use a rule without reconstructing the steps. Share a decision when the cases should change together. Keep [parallel expressions](component-boundaries.md#which-number-should-the-row-display) when their difference makes an exception visible.
 - Extract a component when a section has its own visibility rules and interactions. Avoid a forwarding layer that leaves every decision in the parent.
 - Use a hook when it owns setup, replacement and cleanup. Each call has separate local state. Calls can share context, an [external store](https://react.dev/reference/react/useSyncExternalStore) or a cache.
 - Lift a shared selection or attempt to the nearest common owner with the right lifetime. A single handoff rarely warrants a new store.

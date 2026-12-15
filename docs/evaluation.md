@@ -6,12 +6,18 @@ The repository checks exercise the examples. To measure changes in agent behavio
 
 Choose work from your own codebase that the agent has not already seen in the examples. Freeze the base revision, toolchain, dependencies, permissions, model configuration, time budget, and task wording. Run each attempt in a separate clean workspace. Keep normal project instructions in both conditions. Explicitly load the skill in one condition. Evaluate automatic discovery separately.
 
+To evaluate a particular edit, give both groups the skill and vary only the passage under study. Check whether each agent actually read it. A passing example test establishes behavior in the fixture. Use unfamiliar tasks to judge transfer.
+
 Before reading any candidate, define the public behavior and a small set of checks that fail on a known bad change. Keep the checks and the follow-up request hidden from the author. Include an ordinary success path so a solution that suppresses all responses cannot pass.
 
 ## Task ideas for the evaluator
 
 | Initial task | Private follow-up and observation |
 | --- | --- |
+| Pick a conference title from approved translations in language order | In one follow-up, let the venue reorder languages. In another, allow an unapproved title only in the speaker's own language. Ask the reader to predict which title wins before editing. |
+| Add a player that announces track changes | Replace the player while keeping the track number. Change the announcement volume separately. Check which source is active and which volume the next event uses. |
+| Add a suggestions menu inside an editor panel | Have Escape dismiss suggestions before closing the panel. Check both focus targets, the draft and the number of accepted closes. Compare a product where one Escape should close both. |
+| Add an expired state to exported files | Keep an exact filter for running jobs. Check that the new state has a label and an appropriate action. An unknown server value must never grant download access. |
 | Add editing to a switchable side panel | Return to the first record while its old request is pending. Settle the two attempts in both orders. Check the original data, current input, error ownership, focus, and ability to continue. |
 | Support a shareable catalog filter | Change page, submit the same query twice, or navigate back. Distinguish the draft from the applied filter. Try an acknowledgement after another keystroke. |
 | Extend a shared action with a link option | Compare normal and invalid callers, native keyboard behavior, and whether an enclosing form submits. Then introduce a valid case with two independent actions. |

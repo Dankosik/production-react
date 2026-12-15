@@ -13,6 +13,11 @@ import {
 } from "./generated/component-api";
 import { JobRow } from "./generated/component-boundaries";
 import { PauseButton } from "./generated/component-boundaries-2";
+import {
+  allowUnverifiedHome,
+  byKind,
+  byPriority,
+} from "./generated/component-boundaries-3";
 import { ByData, ByError, Refreshable } from "./generated/tsx";
 import { LiveFilter, SearchPage } from "./generated/state-ownership";
 import { Inbox } from "./generated/render-effects";
@@ -100,6 +105,25 @@ it("edit passes ID, pause pending prevents click", async () => {
   view.rerender(<PauseButton pending={false} jobName="Job" onPause={pause} />);
   await user.click(screen.getByRole("button", { name: "Pause Job" }));
   expect(pause.mock.calls).toEqual([[]]);
+});
+it("keeps phone priority separate from the home verification exception", () => {
+  const home = { kind: "home", number: "1", verified: false } as const;
+  const work = { kind: "work", number: "2", verified: false } as const;
+  const verifiedHome = { ...home, number: "3", verified: true };
+  const verifiedWork = { ...work, number: "4", verified: true };
+  const secondWork = { ...verifiedWork, number: "5" };
+  for (const pick of [byKind, byPriority, allowUnverifiedHome]) {
+    expect(pick([])).toBeUndefined();
+    expect(pick([work])).toBeUndefined();
+    expect(pick([verifiedHome, work])).toBe(verifiedHome.number);
+    expect(pick([home, verifiedHome, work, verifiedWork, secondWork])).toBe(
+      verifiedWork.number,
+    );
+  }
+  const fallback = [work, home, verifiedHome];
+  expect(byKind(fallback)).toBe(verifiedHome.number);
+  expect(byPriority(fallback)).toBe(verifiedHome.number);
+  expect(allowUnverifiedHome(fallback)).toBe(home.number);
 });
 const rows = [
   { id: "a", name: "A" },
@@ -206,6 +230,33 @@ it("inbox under repeated setup and replacement", async () => {
     expect(log.filter((event) => event === "+" + id)).toHaveLength(
       log.filter((event) => event === "-" + id).length,
     );
+});
+it("moves the same folder to the new account's subscription", () => {
+  const live = new Set<string>();
+  const markRead = vi.fn();
+  const watch = (account: string) => (folder: string) => {
+    const key = account + "/" + folder;
+    live.add(key);
+    return () => {
+      live.delete(key);
+    };
+  };
+  const ui = (account: string) => (
+    <StrictMode>
+      <Inbox
+        folderId="inbox"
+        unread={1}
+        watch={watch(account)}
+        onMarkRead={markRead}
+      />
+    </StrictMode>
+  );
+  const view = render(ui("A"));
+  expect([...live]).toEqual(["A/inbox"]);
+  view.rerender(ui("B"));
+  expect([...live]).toEqual(["B/inbox"]);
+  view.unmount();
+  expect([...live]).toEqual([]);
 });
 it("shared external snapshot, distinct local state", async () => {
   let n = 0;

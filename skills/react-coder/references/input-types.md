@@ -12,6 +12,10 @@ In a partial update distinguish omission, null and a supplied value. Check the w
 
 Check untrusted JSON, persisted data, navigation and messages at entry. Neither a type assertion nor `satisfies` on `any` validates input. A custom type predicate can be wrong. Check origin, expected sender and authorization separately from shape. Apply agreed limits before expensive parsing where possible.
 
-Use the decoder's output when it transforms data. [Bluesky's reader](https://github.com/bluesky-social/social-app/blob/3677c9887360bb06f4d5652a7b654c3ef498231f/src/state/persisted/schema.ts#L193-L219) returns the original object after checking it, appropriate only when the input can be used unchanged. Decide whether failure invalidates a field, record or snapshot. Handle unknown external values before mapping them to a closed union. Keep internal cases exhaustive and never infer success from an unknown value.
+Use the decoder's output when it transforms data. [Bluesky's reader](https://github.com/bluesky-social/social-app/blob/3677c9887360bb06f4d5652a7b654c3ef498231f/src/state/persisted/schema.ts#L193-L219) returns the original object after checking it, appropriate only when the input can be used unchanged. Decide whether failure invalidates a field, record or snapshot. Handle unknown external values before mapping them to a closed union. Never infer success or permission from an unknown input.
+
+## Which decisions should a new case reopen?
+
+Make a decision exhaustive when each new variant needs a choice. Adding `"paused"` to `Stage` should force a new label in a map checked with `satisfies Record<Stage, string>`. A predicate asking only “is this loading?” can stay `stage === "loading"` if every other case has the same specified answer.
 
 [Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Assertions and inference](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions) · [Contextual typing](https://github.com/microsoft/TypeScript/issues/55189#issuecomment-1656305849) · [Message senders](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage#security_concerns)
