@@ -8,6 +8,6 @@ Identical final markup can hide a lost draft, a replaced node or an extra reques
 
 ## What earns an edit?
 
-Keep each command close to its condition and label. Remove a duplicate value or forwarding layer when it owns no decision. Make hidden distinctions visible, such as `onRequestClose` versus `onClosed`. Preserve hook order, access checks and the sequence of effects. After extraction, check component identity, keys, refs and handlers.
+Start at the control a maintainer would find from the screen. Keep its command close to its condition and label. If a parent can refuse to close, a handler named `onClosed` could invite irreversible cleanup on a mere request. Preserve the distinction at the call site. Remove a duplicate value or forwarding layer when it owns no decision. Preserve hook order, access checks and the sequence of effects. After extraction, check component identity, keys, refs and handlers.
 
 Leave clear code alone. Compare the final diff and test inventory with the snapshot. Rerun assigned checks after edits. Explain what became easier to follow, what stayed fixed and which defects need separate investigation. The workflow owner decides acceptance and publication.
