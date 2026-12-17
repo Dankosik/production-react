@@ -18,15 +18,15 @@ You can also copy the entire [skills/react-coder](skills/react-coder) directory 
 
 ## Try it
 
-> Use $react-coder to add a refresh error to this list. Keep the last authorized result and keyboard focus on the same row. Show how the behavior changes if access is revoked.
+> Use `react-coder` to add a refresh error to this list. Keep the last authorized result and keyboard focus on the same row. Show how the behavior changes if access is revoked.
 
-> Use $react-coder to review this dialog. A save is pending when the user switches accounts, then returns. Trace the old success and error paths. Identify what a test would have to observe to catch a regression.
+> Use `react-coder` to review this dialog. A save is pending when the user switches accounts, then returns. Trace the old success and error paths. Identify what a test would have to observe to catch a regression.
 
-> Use $react-coder to simplify this component API. Compare the existing call with a new help-link alternative. Keep the ordinary caller easy to read and show an invalid call the types should reject.
+> Use `react-coder` to simplify this component API. Compare the existing call with a new help-link alternative. Keep the ordinary caller easy to read and show an invalid call the types should reject.
 
 ## What the skill covers
 
-The [entry point](skills/react-coder/SKILL.md) pairs each decision guide with a separate, tested example. Start with the guide and open the example when the concrete case applies.
+The [entry point](skills/react-coder/SKILL.md) routes directly to nine focused decision guides, each linking its own tested TS/TSX example when the concrete case applies.
 
 | Decision | Guide |
 | --- | --- |

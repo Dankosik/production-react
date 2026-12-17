@@ -2,9 +2,10 @@
 name: react-coder
 description: >-
   Design, implement, refactor, and review React applications in TypeScript.
-  Use for TSX, component APIs, hooks, forms, URL state, server data, async actions,
-  and interaction tests. Outside JSX, use for types, transformations, and contracts
-  that determine how a React interface behaves.
+  Use for TSX, component APIs, hooks, useEffect, forms, URL state, server data,
+  async race conditions, discriminated unions, accessibility/focus, and interaction tests.
+  Outside JSX, use for types, transformations, and contracts that determine how a React interface behaves.
+license: MIT OR Apache-2.0
 ---
 
 # React with TypeScript
@@ -15,19 +16,19 @@ Start with a real caller and the project's instructions. Respect installed versi
 
 ## Which decision are you making?
 
-Open the relevant guide. Read a worked example only when its specific case affects your choice.
+Open the relevant guide. Each guide links its own tested TS/TSX worked example—open the example only when that specific case affects your choice.
 
-| Decision | Guide | Worked example |
-| --- | --- | --- |
-| Inference, validation, omission and null | [Types at the boundary](references/input-types.md) | [Keep, clear, replace](references/type-design.md) |
-| Props, callbacks, generics and slots | [Component APIs](references/caller-contract.md) | [Retry button or slot](references/component-api.md) |
-| Shared rule, inline code, function, hook or component | [Responsibility](references/responsibility.md) | [Pause button and phone priority](references/component-boundaries.md) |
-| Loading, failure, empty results and refresh | [Reading TSX](references/view-state.md) | [Refresh failure](references/tsx.md) |
-| Drafts, URL, snapshots and resets | [State ownership](references/drafts.md) | [Live filter or draft](references/state-ownership.md) |
-| Calculation, command or synchronization | [Render and effects](references/synchronization.md) | [Folder subscription](references/render-effects.md) |
-| Late results, cancellation and retries | [Async actions](references/completion.md) | [Rename and reopen](references/async-actions.md) |
-| Correcting input and restoring keyboard control | [Recovery and focus](references/recovery.md) | [Field associations](references/recovery-focus.md) |
-| Proving the next user action | [Interaction tests](references/verification.md) | [Two invalid fields](references/interaction-tests.md) |
+| Decision | Guide |
+| --- | --- |
+| `unknown` boundary parsing, `satisfies`, discriminated unions, tri-state PATCH, exhaustiveness | [Types at the boundary](references/input-types.md) |
+| Controlled vs uncontrolled props, callbacks, event leakage, slots, generics | [Component APIs](references/caller-contract.md) |
+| Colocation, Deletion Test, inline vs pure function vs hook vs component | [Component boundaries & responsibility](references/responsibility.md) |
+| Loading, background refresh errors, empty states, Rules of Hooks, stable keys | [View states & TSX](references/view-state.md) |
+| Derived state, local drafts, URLSearchParams, `key`-based resets | [State ownership & drafts](references/drafts.md) |
+| Derived render values, `useEffect` cleanup, `StrictMode`, `useEffectEvent`, hydration | [Render, events & effects](references/synchronization.md) |
+| Out-of-order responses, race conditions, cache invalidation, retries, optimistic updates | [Async actions & completion](references/completion.md) |
+| React 19 form actions, validation recovery, ARIA, focus trap & focus restoration | [Recovery, accessibility & focus](references/recovery.md) |
+| Mutation Mental Test, Testing Library accessible queries, async settle order | [Interaction tests & verification](references/verification.md) |
 
 ## What should the code reveal?
 
@@ -39,8 +40,10 @@ Compare working designs by the next plausible change. Which caller would have to
 
 Run required checks. Choose evidence that would fail for the specific mistake. Report what changed, what you observed and what remains unverified.
 
-## Phase briefs
+## Review and workflow
 
-The coordinator owns the [workflow](references/pipeline.md). Use only your assigned brief. Routine edits require no extra roles. Stay within the task's limits on edits, delegation and publication.
+Routine edits need no extra roles. Open only the brief that matches your role:
 
-[API design](references/api-architect.md) · [API critique](references/api-critic.md) · [Implementation review](references/mech-critic.md) · [Independent tests](references/whitebox-test-author.md) · [Selection](references/design-synthesizer.md) · [Mutation triage](references/mutation-triage.md) · [Self-review](references/post-green-audit.md) · [Revision](references/revision-pass.md)
+- **Reviewing an existing implementation or PR:** open [Implementation review](references/mech-critic.md) (and [API critique](references/api-critic.md) when reviewing component or hook contracts).
+- **Self-checking a non-trivial change before finishing:** open [Self-review](references/post-green-audit.md).
+- **Coordinating API-first design, independent tests, or comparing candidates:** open [Coordinating the work](references/pipeline.md). Stay within the task's limits on edits, delegation and publication.

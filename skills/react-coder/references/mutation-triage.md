@@ -1,6 +1,8 @@
-# What did the tests miss?
+# Mutation triage — what did the tests miss?
 
 Start from a passing snapshot. In read-only mode, describe the hypothesis. Otherwise change one behavior at a time in an authorized isolated copy, inspect the diff and restore the snapshot after each run. Keep the user's checkout and existing assertions intact.
+
+Illustrative React mutations to try when the matching feature is in scope:
 
 | Deliberate defect | Distinguishing observation |
 | --- | --- |

@@ -6,4 +6,6 @@ Can a wrong call compile through a spread, a narrowed alias or a wrapper over a 
 
 Follow an existing call through to the native element. Check form behavior, accessible name, state, ref and handlers. Challenge extra props or modes only when you can show a mistake or an avoidable burden.
 
-For each defect, give the location, a small call, expected and actual outcomes and the minimal fix. Separate compiler evidence from runtime hypotheses. Name any unresolved product choice and its consequences. Report a clean result when warranted.
+For each blocking finding, give file and line, a minimal failing call, expected versus actual outcome and the smallest type, signature or documentation fix. Separate compiler evidence from runtime hypotheses, keep advisory notes separate from blockers, and omit taste trivia. Name any unresolved product choice and its consequences.
+
+End with exactly one verdict: **FAIL** for any anchored API blocker, **NEEDS_INPUT** for an unresolved product choice or missing compatibility evidence without a proven blocker, or **PASS** when no API blockers remain.
