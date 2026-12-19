@@ -33,6 +33,6 @@ export async function rename(attempt: Attempt, owner: Owner) {
 }
 ```
 
-Here `save` handles business failures and safe diagnostics. Rejection means unconfirmed. `markStale` is synchronous, cannot throw and targets an authorized cache. If IDs repeat across stores, put the original store in the [cache key](https://tanstack.com/query/v5/docs/framework/react/guides/query-keys). Recheck access after an identity change.
+Here `save` maps business failures and safe diagnostics; rejection means `unconfirmed`. `markStale` is synchronous, non-throwing, and targets an authorized cache. Include the original store/tenant in the cache key when IDs repeat across stores, and recheck access after an identity change.
 
-[Decision guide](completion.md)
+[Decision guide](../completion.md)

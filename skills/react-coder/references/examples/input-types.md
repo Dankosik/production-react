@@ -1,6 +1,6 @@
 # Keep, clear or replace?
 
-A simple form may need only `string | null`. In a partial update, `raw.title ?? null` would clear an omitted title. This decoder handles one field of parsed JSON. It trims replacements and rejects blanks.
+In a partial update, `raw.title ?? null` clears an omitted title. This decoder handles one field of parsed JSON, trimming replacements and rejecting blanks.
 
 ```ts
 export type TitleChange =
@@ -32,8 +32,6 @@ export function toPatch(change: TitleChange): { title?: string | null } {
 }
 ```
 
-The `in` check narrows the type. `Object.hasOwn` requires ES2022 support. Reuse an existing decoder where possible.
+Reuse an existing decoder where available. Check the wire result: `{}` for omission, `{title: null}` for clearing, and `{title: "A"}` for `{title: " A "}`. Reject arrays, numeric titles, and blanks before writing; distinguish invalid syntax, shape, or field errors when recovery or diagnostics differ.
 
-Check the wire result. Expect `{}` for omission, `{title: null}` for clearing and `{title: "A"}` for `{title: " A "}`. Reject arrays, numeric titles and blanks before writing. Distinguish invalid syntax, shape or field errors when recovery or diagnostics differ.
-
-[Decision guide](input-types.md)
+[Decision guide](../input-types.md)

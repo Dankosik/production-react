@@ -1,6 +1,6 @@
 # What happens to the other field?
 
-Save [TextField](recovery-focus.md) as `recovery-focus.tsx` beside this test. Use Vitest with a DOM environment, React JSX, Testing Library and jest-dom.
+Save [TextField](recovery.md) as `recovery.tsx` beside this test. Run with Vitest, jsdom, React JSX, Testing Library, and jest-dom.
 
 ```tsx
 import "@testing-library/jest-dom/vitest";
@@ -8,7 +8,7 @@ import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
-import { TextField } from "./recovery-focus";
+import { TextField } from "./recovery";
 
 function Draft() {
   const [draft, setDraft] = useState({ title: "A", city: "" });
@@ -68,6 +68,6 @@ it("keeps the hint and the other field's error after an edit", async () => {
 });
 ```
 
-`setErrors({})` should fail the city checks. Removing `aria-invalid` entirely should fail the initial title check. A negative assertion after editing misses that defect. This fixture starts with errors present. Exercise the real owner and response path in product tests.
+`setErrors({})` turns the city checks **red**; removing `aria-invalid` turns the initial title check **red** (a negative assertion only after editing would miss that defect). Exercise the real owner and response path in product tests.
 
-[Decision guide](verification.md)
+[Decision guide](../verification.md)

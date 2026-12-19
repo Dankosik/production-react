@@ -37,11 +37,9 @@ export function withCallback(retry?: () => void) {
 }
 ```
 
-Both omit the button without a handler. Enter on the focused Retry button invokes retry without submitting the form. The arrow keeps the [click event](https://react.dev/learn/responding-to-events#stopping-propagation) from replacing a command's default argument. Keep actions outside the urgent [alert text](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/alert_role). Ordinary text or a status suits less urgent feedback.
+Both omit the button without a handler; Enter on Retry invokes `retry()` without submitting an enclosing form. The arrow keeps `MouseEvent` from replacing a command's default argument. Keep actions outside `role="alert"` text; use ordinary text or `role="status"` for non-urgent feedback.
 
-Use `LoadFailure` for a shared label, placement and button type. The handler already says whether retry exists. A visible but disabled retry is a separate fact.
-
-If one screen needs a help link, `Frame` lets that caller change alone. For a common policy allowing retry, help or neither, use `recovery?: Recovery`.
+Use `LoadFailure` for a shared label, placement, and button type (a visible disabled retry is a separate fact). Use `Frame` when one screen needs a help link. For a shared policy allowing retry, help, or neither, use `recovery?: Recovery`:
 
 ```ts
 export type Recovery =
@@ -49,4 +47,4 @@ export type Recovery =
   | { readonly kind: "help"; readonly href: string; readonly run?: never };
 ```
 
-[Decision guide](caller-contract.md)
+[Decision guide](../caller-contract.md)

@@ -4,25 +4,25 @@ import { afterEach, it, expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, MutationObserver } from "@tanstack/react-query";
-import { readTitle, toPatch } from "./generated/type-design";
+import { readTitle, toPatch } from "./generated/input-types";
 import {
   withSlot,
   withCallback,
   Frame,
   LoadFailure,
-} from "./generated/component-api";
-import { JobRow } from "./generated/component-boundaries";
-import { PauseButton } from "./generated/component-boundaries-2";
+} from "./generated/caller-contract";
+import { JobRow } from "./generated/responsibility";
+import { PauseButton } from "./generated/responsibility-2";
 import {
   allowUnverifiedHome,
   byKind,
   byPriority,
-} from "./generated/component-boundaries-3";
-import { ByData, ByError, Refreshable } from "./generated/tsx";
-import { LiveFilter, SearchPage } from "./generated/state-ownership";
-import { Inbox } from "./generated/render-effects";
-import { TextField } from "./generated/recovery-focus";
-import { rename } from "./generated/async-actions";
+} from "./generated/responsibility-3";
+import { ByData, ByError, Refreshable } from "./generated/view-state";
+import { LiveFilter, SearchPage } from "./generated/drafts";
+import { Inbox } from "./generated/synchronization";
+import { TextField } from "./generated/recovery";
+import { rename } from "./generated/completion";
 afterEach(cleanup);
 
 it("keeps omission, clearing, and replacement distinct on the wire", () => {

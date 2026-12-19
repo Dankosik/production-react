@@ -25,6 +25,6 @@ export function Inbox({ folderId, unread, watch, onMarkRead }: InboxProps) {
 }
 ```
 
-`watch` returns cleanup for that folder. Switching folders releases the previous subscription. Updating the count never marks mail read. If `watch` changes on every render, inspect its owner. Keep reactive dependencies so a new account can replace the subscription even when the folder ID stays the same. Remove a redundant subscription when a shared source already supplies the data.
+`watch` returns cleanup for that folder; switching folders releases the previous subscription, and updating `unread` never marks mail read. Keep `watch` reactive so an account change replaces the subscription even when `folderId` stays identical; if `watch` changes every render, inspect its owner. Remove a local subscription when a shared source already supplies the data.
 
-[Decision guide](synchronization.md)
+[Decision guide](../synchronization.md)

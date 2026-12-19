@@ -1,6 +1,6 @@
 # Refresh failure
 
-`ByError` and `ByData` initially render the same DOM. Here `undefined` means no response and `[]` means confirmed empty. To keep authorized rows during refresh failure, `ByError` needs a narrower early return. `ByData` already separates the case without data, so only its content branch changes in `Refreshable`.
+`ByError` and `ByData` initially render identical DOM (`undefined` means no response; `[]` means confirmed empty). To keep authorized rows during a refresh failure, `ByError` needs a narrower early return; `ByData` already isolates the no-data case, so only its content branch changes in `Refreshable`.
 
 ```tsx
 type Row = { readonly id: string; readonly name: string };
@@ -50,4 +50,4 @@ export function Refreshable({ rows, error }: Refresh) {
 }
 ```
 
-[Decision guide](view-state.md)
+[Decision guide](../view-state.md)

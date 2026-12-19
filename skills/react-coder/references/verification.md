@@ -1,18 +1,36 @@
-# Interaction tests & the Mutation Mental Test
+# Interaction tests & verification
 
-Which mistake would this test catch? Apply the **Mutation Mental Test**: invert or remove the guard and name the assertion that must turn red. Use the smallest boundary that exposes the consequence: parsing needs only a pure function; Tab order, resets and **accessible queries** (`getByRole`, `toHaveAccessibleDescription`, `toHaveFocus`) need a DOM; observe real requests for POST counts and bodies; server effects need server evidence. Preserve required test layers and avoid mocking away the behavior under test.
+Write **red**-capable tests at the smallest **seam** that exposes the real
+user or contract consequence.
 
-A missing error after an edit also fits a form that never showed it. Assert the error first, then check its removal and the survival of unrelated errors. Exercise the real owner and response path.
+- **Mutation Mental Test & smallest seam**: invert or remove the guard under test
+  and name the assertion that must turn **red**. Match layer to consequence: pure
+  functions for decoding, DOM + Testing Library accessible queries (`getByRole`,
+  `toHaveAccessibleDescription`, `toHaveFocus`) for Tab order, resets, and ARIA,
+  observed real requests for POST counts/bodies, and server evidence for server
+  effects. Keep the behavior under test real and exercise an existing caller when
+  verifying compatibility.
+- **Assert initial presence & ordinary success paths**: asserting only that an
+  error is absent after editing passes on a form that never rendered it — assert
+  the error first, then its removal and the survival of unrelated errors. Pair
+  every stale-error or race suppression test with an active success and active
+  error path so a bug that suppresses all responses cannot pass.
+- **Deterministic async settle order (deferred promises)**:
+  1. Observe request A starting and hold it with a deferred promise (test
+     controlled close/reopen and Escape during submission separately).
+  2. Create competing state B (new input, reopened same entity, or second
+     request) and check submission availability before A settles; seed distinct
+     cache entries when scope ownership matters.
+  3. Settle A with success and failure in both orders (`A₁` before and after
+     `A₂`). Wait for evidence of processing before asserting absence, type
+     another character without clicking, and assert text, focus, messages, and
+     the original cache record.
+  4. Test synchronous reentry separately from double-click and retry after
+     failure — they exercise distinct commit and promise boundaries.
+- **Independent expectations, fake timers & `StrictMode`**: derive expected
+  values from an independent source of truth, use fresh caches per test, and use
+  fake timers rather than wall-clock sleeps. Wrap subscription/timer tests in
+  `React.StrictMode`. Verify canceled work has no effect after unmount while
+  required background work (such as a pending autosave) still completes.
 
-## Deterministic async settle order (`deferred promises`)
-
-1. Observe request A starting and hold its response with a **deferred promise**. For controlled reopening, render closed and open separately. Test Escape during submission separately.
-2. Type different text in B. Check submission availability before A settles. Seed distinct cache entries when their ownership matters.
-3. Release A with success or failure. Wait for evidence of processing before asserting absence. Type another character without clicking. Check text, focus, messages and the original record. Repeat without switching to prove current errors still appear.
-4. Vary completion order when attempts can overlap. Synchronous reentry, double-click and retry after failure exercise different promises.
-
-Use independent expectations, fresh caches and **fake timers** rather than wall-clock sleeps. Exercise `React.StrictMode` repeated setup when relevant. After leaving, canceled work should have no effect and required work such as a [pending autosave](https://github.com/grafana/grafana/blob/9d88b7693d58efd43d8ed3b55e99d8121e0c12a4/public/app/features/notebook/scene/NotebookAutosave.test.ts#L389-L414) should complete. Keep the behavior under test real. For compatibility, exercise an existing caller.
-
-Worked example (open only if testing multi-field error preservation and focus): [Two invalid fields](interaction-tests.md).
-
-[Testing Library](https://testing-library.com/docs/user-event/intro/) · [Gutenberg focus tests](https://github.com/WordPress/gutenberg/blob/58a6666f3b46eb129d99aa1ab2008564a23dd03b/test/e2e/specs/admin/guidelines.spec.js#L536-L618)
+Worked example (open only if testing multi-field error preservation and focus): [What happens to the other field?](examples/verification.md).

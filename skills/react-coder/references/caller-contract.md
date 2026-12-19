@@ -1,23 +1,36 @@
-# Component APIs — props, callbacks & slots
+# Component APIs & seams
 
-What can the caller choose? Read a real call beside a misuse the type should reject. Which inputs can coexist? Who accepts a transition?
+Show one ordinary call beside one misuse the compiler should reject (and the most
+different second caller when available). Preserve existing imports, defaults, DOM
+roles, focus, form state, and callback order that consumers rely on.
 
-Prevent **event leakage**: invoke zero-argument commands as `onClick={() => onRetry()}` rather than passing `onRetry` straight to `onClick`. Avoid **boolean prop explosion**—model mutually exclusive props as a **discriminated union** and check callers that spread values.
+- **Event leakage**: invoke zero-arg commands explicitly (`onClick={() =>
+  onRetry()}`) rather than passing `onRetry` straight to `onClick`, which
+  forwards `MouseEvent` and silently overrides any default parameter.
+- **Mutually exclusive props**: model conflicting modes as a discriminated union
+  (`kind` tag plus `?: never` on opposing fields) rather than independent
+  booleans. Test both a fresh JSX literal and a spread object: narrower aliases
+  can hide conflicting fields, and without `exactOptionalPropertyTypes` explicit
+  `undefined` still passes. Keep props separate when two actions can coexist.
+- **Controlled vs uncontrolled**: in controlled mode, treat `onOpenChange(next)`
+  as a **request** the parent may decline by keeping `open` unchanged (add a
+  `reason` argument only if it changes that decision); use `defaultOpen` for
+  uncontrolled initialization. Support dual mode only for real callers.
+- **Request vs confirmation & async callbacks**: name handlers by commitment
+  (`onSave` requests; `onSaved` confirms) and check what callers may safely do on
+  the next line after `await` (naming a request like confirmation invites
+  discarding unsaved drafts). Return `Promise<...>` when callers await completion
+  and handle rejection; `() => void` silently accepts and discards Promises.
+- **Wrapper + child gesture order**: check the underlying primitive's composition
+  contract before relying on `preventDefault()` to cancel its action or before
+  counting clicks as accepted transitions; count accepted opens in the state
+  owner.
+- **Generics & distributive transforms**: connect related props (`items: readonly
+  T[]`, `onSelect: (item: T) => void`) with minimal constraints. Watch for
+  non-distributive `Pick` or `Omit` collapsing a discriminated union into a wide
+  object type.
+- **Slots vs compound parts**: give content one owner. Offer a complete compound
+  part when a free slot would force callers to copy private layout or keyboard
+  behavior; keep a free slot when one caller needs an unrelated control.
 
-A `kind` tag selects the branch. `?: never` rejects a conflicting field even on assembled props if its type still exposes the field. Narrower aliases can hide it. Try a literal and a spread. Without [exactOptionalPropertyTypes](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html), explicit `undefined` may pass. Allow both actions if they are independent. Check compatibility before replacing a published prop.
-
-## Controlled vs uncontrolled & callbacks
-
-For **controlled vs uncontrolled** state, a parent can decline `onOpenChange(next)` by keeping `open` unchanged; `defaultOpen` initializes an uncontrolled dialog. Support both modes only for real callers.
-
-When a child and a wrapper handle the same gesture, check their call order. Which action can the child veto? Which callbacks still run? A click can count as an attempt even when the dialog stays closed. Check the primitive's contract before relying on `preventDefault()` to cancel its action.
-
-`onSave(draft)` requests a write. `onSaved(result)` reports confirmation. If the caller awaits completion, expose that in the type and handle rejection. A `() => void` callback can silently discard a Promise.
-
-Use `T` to connect `items: readonly T[]` with `onSelect: (item: T) => void`. Constrain only what the operation needs. Watch for **non-distributive `Pick` or `Omit` collapsing discriminated unions**.
-
-Give content one source. When a free slot forces callers to copy private layout and keyboard behavior, offer a complete compound part. Gutenberg [debated footer duplication](https://github.com/WordPress/gutenberg/pull/71173#issuecomment-3207011410), [removed a flag](https://github.com/WordPress/gutenberg/pull/71276) and [exposed the footer](https://github.com/WordPress/gutenberg/blob/e1b2e352994ea47522c0613292db3e92ce7b81b9/packages/dataviews/src/components/dataviews/stories/index.story.tsx#L179-L191). Sentry [separated content from behavior](https://github.com/getsentry/sentry/pull/131075#discussion_r4597057061) and [kept both links](https://github.com/getsentry/sentry/blob/bb9b415a9e2a64306c5e7a7b6f3188d1663d53bc/static/app/components/core/entityHeader/entityHeader.spec.tsx#L551-L577).
-
-Worked example (open only if choosing between callback, slot, or discriminated union): [Retry button or slot](component-api.md).
-
-[Excess properties](https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks) · [Void callbacks](https://www.typescriptlang.org/docs/handbook/2/functions.html#return-type-void)
+Worked example (open only if choosing between callback, slot, or discriminated union): [Retry button or slot](examples/caller-contract.md).

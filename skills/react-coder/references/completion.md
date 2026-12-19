@@ -1,30 +1,39 @@
-# Async actions, race conditions & cache completion
+# Async completion authority
 
-What can a late response change? Separate the server outcome, the data to reconcile and the current screen's right to react. Start with the existing loader, cache or form.
+Start with the repo's existing loader, cache, or form owner, and separate server
+outcome, cache reconciliation, and current UI authority on every async finish.
 
-## Out-of-order responses & repetition
+- **Three-way completion authority**: guard local UI completion (closing a
+  dialog, showing an error) with an **attempt token** (request + session read
+  from the live owner — comparing two captured values cannot prove freshness),
+  not only entity ID. Guarding the entire completion by screen identity skips
+  required cache invalidation; finishing unconditionally lets an old save close a
+  reopened form. Reconcile authorized cache entries under their original scope,
+  recheck access after identity changes, clear only that attempt's pending state,
+  and preserve newer edits.
+- **Out-of-order races (`A₁ → B → A₂`)**: identical text can represent distinct
+  requests. Keep stale results, errors, and cleanup out of the active view.
+  Propagate `AbortController` cancellation when work should stop unless a shared
+  cache still needs the result.
+- **Retries, intentional duplicates & autosave**: a lost confirmation leaves a
+  write uncertain (stopping the wait cannot undo it; follow the server's
+  idempotency/reconciliation contract). Two deliberate "add one more" clicks are
+  two commands — preserve user intent. For autosave, ignoring stale responses
+  cannot order server writes; check server versions, queueing, and coalescing.
+- **Confirmed write vs failed refresh**: a write may already be committed when
+  the subsequent refresh rejects. In TanStack Query v5, an unhandled rejection
+  escaping an awaited `useMutation` `onSuccess` puts the mutation into `error`
+  state even though the write succeeded. Handle refresh failure separately, offer
+  reload, and verify retry sends only the read.
+- **Unmount survival & observer switching**: place work that must survive unmount
+  in an owner that outlives the dialog. In TanStack Query, mutation-level and
+  per-call handlers diverge when an observer switches or unmounts; verify
+  reopening with and without a new submission. Guard direct cache writes against
+  newer versions, and roll back optimistic updates only for the failed change (or
+  reconcile with confirmed data).
+- **Synchronous reentry double-submit**: a `disabled` button alone cannot block
+  synchronous reentry, Enter, or secondary triggers before commit — guard command
+  acceptance with an in-flight ref or owner check, and verify both `A₁` before
+  and after `A₂` across success and failure.
 
-- **Search (race conditions).** Even identical text can represent different requests in A₁ → B → A₂. Keep out-of-order results, errors and cleanup out of the new view. Propagate cancellation (`AbortController`) when supported and the work should stop. A [shared cache may still need the result](https://tanstack.com/query/v5/docs/framework/react/guides/query-cancellation#default-behavior).
-- **Retry.** Losing confirmation leaves a write uncertain. Stopping the wait cannot undo it. Follow the server contract for identity and reconciliation.
-- **Add one more.** Two deliberate clicks can mean two commands. Deduplicating both loses intent.
-- **Autosave.** Ignoring stale responses cannot order server writes. Check versions, queuing and which intermediate snapshots may be combined.
-
-Reconcile an authorized cache entry under its original scope. Recheck access after an identity change.
-
-Guarding the entire completion by screen identity can skip required cache invalidation. Finishing unconditionally lets an old save close a new form. Guard local UI completion with a **request/session token** (not only the entity ID), reading current open state, session and attempt from the owner—comparing two captured values cannot establish freshness. Clear only that attempt's pending state on every outcome and preserve newer edits.
-
-Use existing handlers when they cover these responsibilities. If reconciliation awaits a refresh, recheck local authority afterward. Guard direct cache writes against newer versions. Perform **optimistic update rollback** only for the failed optimistic change, or reconcile with confirmed data.
-
-## Confirmed write vs failed refresh
-
-A receipt may already exist when refreshing the order fails. In [TanStack Query v5](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation), a rejection escaping `useMutation`'s awaited `onSuccess` can [put the mutation in the error state](https://github.com/TanStack/query/blob/b76051ab6375cda69c97be5651f04d88c93145ee/packages/query-core/src/mutation.ts#L370-L460). Handle the read failure separately. Offer to reload the order. Verify that retry sends only the read.
-
-Choose an owner that outlives the dialog for work that must survive unmount. [Per-call and mutation-level handlers](https://tanstack.com/query/v5/docs/framework/react/guides/mutations#consecutive-mutations) behave differently when an observer switches. Check reopening with and without a new submission.
-
-## Double-submit & race verification
-
-Complete A₁ before and after A₂, testing success and failure. Check ordinary active outcomes too. A `disabled` button alone cannot prevent **double-submit** across synchronous reentry (use an in-flight ref/owner guard), Enter and other triggers. Distinguish accepted commands, request count, attempt identity and confirmed server effects.
-
-Worked example (open only if separating cache invalidation from dialog close): [Rename and reopen](async-actions.md).
-
-[React completion order](https://react.dev/reference/react/useTransition#my-state-updates-in-transitions-are-out-of-order) · [Grafana autosave](https://github.com/grafana/grafana/blob/9d88b7693d58efd43d8ed3b55e99d8121e0c12a4/public/app/features/notebook/scene/NotebookAutosave.ts#L231-L298)
+Worked example (open only if separating cache invalidation from dialog close): [The rename succeeded. Which dialog can close?](examples/completion.md).

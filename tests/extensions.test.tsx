@@ -9,9 +9,9 @@ import {
   keepPreviousData,
   skipToken,
 } from "@tanstack/react-query";
-import { ByData, ByError, Refreshable } from "./generated/tsx";
-import { Frame } from "./generated/component-api";
-import type { Recovery } from "./generated/component-api-2";
+import { ByData, ByError, Refreshable } from "./generated/view-state";
+import { Frame } from "./generated/caller-contract";
+import type { Recovery } from "./generated/caller-contract-2";
 afterEach(cleanup);
 const rows = [{ id: "a", name: "A" }];
 type P = { rows: typeof rows | undefined; error?: string };

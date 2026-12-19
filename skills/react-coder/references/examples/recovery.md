@@ -35,4 +35,4 @@ export function TextField({ label, value, hint, error, onChange }: FieldProps) {
 }
 ```
 
-[Decision guide](recovery.md)
+[Decision guide](../recovery.md)

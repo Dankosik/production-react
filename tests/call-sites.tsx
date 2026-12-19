@@ -1,5 +1,5 @@
-import type { Recovery } from "./generated/component-api-2";
-import { LoadFailure } from "./generated/component-api";
+import type { Recovery } from "./generated/caller-contract-2";
+import { LoadFailure } from "./generated/caller-contract";
 
 const retry = { kind: "retry" as const, run() {}, href: "/help" };
 // @ts-expect-error a help link must include its destination

@@ -2,7 +2,7 @@
 
 ## Who decides whether a job can pause?
 
-The row owns its label. The screen owns job status and opens the editor. A hook forwarding `onEdit(job.id)` would hide a simple call.
+The row owns its label; the screen owns job status and opens the editor. A hook forwarding `onEdit(job.id)` would only hide a direct call.
 
 ```tsx
 type Job = { readonly id: string; readonly name: string };
@@ -23,7 +23,7 @@ export function JobRow({ job, onEdit }: RowProps) {
 }
 ```
 
-For pause, the parent supplies permission and pending state. The button decides how waiting affects its label and availability.
+For pause, the parent supplies permission and pending state; the button owns how waiting affects its label and availability.
 
 ```tsx
 type PauseProps = {
@@ -43,7 +43,7 @@ export function PauseButton({ jobName, pending, onPause }: PauseProps) {
 
 ## Which number should the row display?
 
-Show the first verified work number, falling back to the first verified home number. Compare `byKind` and `byPriority`. The third version relaxes verification for home numbers only.
+Show the first verified work number, falling back to the first verified home number. Compare `byKind` and `byPriority`; the third version relaxes verification for home numbers only.
 
 ```ts
 type Contact = {
@@ -73,8 +73,6 @@ export function allowUnverifiedHome(contacts: readonly Contact[]) {
 }
 ```
 
-Both original versions give work priority even when a home number appears first. If mobile gets the same rule, its position in the loop's list sets its priority. In `byKind`, the final line decides priority separately from the searches.
+When every kind shares one rule, `byPriority` encodes priority in the list order. Once only work numbers require verification, `allowUnverifiedHome` makes the exception immediately visible on the second line instead of hiding `kind === "home" || c.verified` inside a loop.
 
-Now suppose only work numbers need verification. Compare the two searches in `allowUnverifiedHome`. The missing `verified` check on the second line shows the exception. In the loop the reader must evaluate `kind === "home" || c.verified` for each kind. Prefer the parallel searches here. A hypothetical third kind alone needn't prompt a rewrite.
-
-[Decision guide](responsibility.md)
+[Decision guide](../responsibility.md)

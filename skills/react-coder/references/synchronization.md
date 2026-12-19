@@ -1,19 +1,32 @@
 # Render, events & `useEffect` synchronization
 
-Why does this happen now? Derive the view from current inputs during render. Keep writes, subscription setup and ad hoc client requests outside render. Use supported render-time reads such as [async Server Components](https://react.dev/reference/rsc/server-components#async-components-with-server-components) where available.
+Ask *why* work should run now: derive views during render, execute user-confirmed
+actions in event handlers or form actions, and reserve `useEffect` for external
+synchronization.
 
-When the user confirms an action, capture its target and payload in the event handler or form action. When an external system must follow the visible screen even on direct entry or Back, check the router, data library and existing subscriptions before adding a `useEffect`.
+- **Check existing owners before `useEffect`**: use supported render-time reads
+  (such as async Server Components) where available, and check the router, data
+  library, and existing subscriptions before adding an effect for external state
+  that must track the visible screen across direct entry or Back/Forward.
+- **No exactly-once effect guarantees**: effects cannot guarantee once-only
+  delivery (such as view tracking); use navigation events and deduplication
+  rules, and keep distinct user actions separate from passive mount effects.
+- **Resource replacement vs event preference (`useEffectEvent`)**: separate
+  inputs that must replace an external resource (such as an account change
+  replacing a subscription to the same `folderId`) from inputs that only change
+  how the next event behaves (such as a notification preference). Keep resource
+  dependencies visible and isolate non-reactive callback logic with
+  `useEffectEvent`.
+- **`StrictMode` cleanup symmetry**: release captured subscriptions, timers, and
+  `AbortController`s on dependency change and unmount. Under `React.StrictMode`
+  double-invocation (setup → cleanup → setup), verify live resource count and
+  identity — an "already ran" ref flag leaves the second setup empty. Guard
+  client fetch effects with `AbortController` or an ignore flag against stale
+  responses.
+- **Immutability, external stores & referential stability**: keep requests out of
+  state updaters and treat props, state, and cached objects as immutable. Use
+  `useSyncExternalStore` for custom external stores. Where React Compiler is not
+  active, add `useMemo`/`useCallback` only for measured work or to preserve
+  referential stability required by a subscription or custom-hook caller.
 
-If opening the folder must record a view, check existing navigation events and deduplication rules. An effect cannot guarantee exactly-once delivery. Keep reading mail a separate action unless the product links them.
-
-## Stale closures, `StrictMode` cleanup & hydration
-
-A handler captures a render snapshot (watch for **stale closures**). A [single event update](https://react.dev/reference/react/useState#is-using-an-updater-always-preferred) may use it directly; use a **functional state updater** (`setState(prev => ...)`) or reducer to include earlier queued changes. Keep requests out of updaters and leave props, state and cached objects unchanged.
-
-Which change replaces the resource, and which only changes what the next event should do? A new account can replace a [subscription to the same folder](render-effects.md). A notification preference may apply only when the next message arrives. Keep the resource's dependencies visible when separating [event logic (`useEffectEvent`)](https://react.dev/reference/react/useEffectEvent) from an effect.
-
-Release the captured resource on dependency change and unmount. Under **`React.StrictMode` double-invocation** (setup → cleanup → setup), check both the count and identity of live subscriptions or timers—an “already ran” ref flag can leave the second setup empty. Consider `useSyncExternalStore` for custom external stores. A fetch effect needs **`AbortController` or an ignore flag** against stale responses.
-
-Use `useLayoutEffect` for necessary DOM measurements before paint. Prevent **hydration mismatches** by matching server HTML to the initial client render and keeping browser-only reads on the client. Where not already handled by the React Compiler, use `useMemo` and `useCallback` when avoiding measured work or preserving **referential stability** for a consumer such as a subscription or [hook caller](https://react.dev/reference/react/useCallback#optimizing-a-custom-hook). Leave resource lifetime with its owner.
-
-[When effects help](https://react.dev/learn/you-might-not-need-an-effect) · [Cleanup](https://react.dev/reference/react/useEffect) · [External stores](https://react.dev/reference/react/useSyncExternalStore) · [Hydration](https://react.dev/reference/react-dom/client/hydrateRoot) · [Grafana review](https://github.com/grafana/grafana/pull/120467#discussion_r2962317709) and [two reasons to load](https://github.com/grafana/grafana/blob/ec3827db9f5608851a20cb4084513d68b6affea0/public/app/features/datasources/components/SuggestedDashboardsLoader.tsx#L145-L154)
+Worked example (open only if separating subscription replacement from event handlers): [Watching a folder and marking mail read](examples/synchronization.md).

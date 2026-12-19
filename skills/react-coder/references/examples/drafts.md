@@ -38,6 +38,6 @@ export function SearchPage(props: SearchProps) {
 }
 ```
 
-`LiveFilter` needs its owner to accept text synchronously. Delayed navigation or normalization can lose keystrokes. `SearchDraft` applies input on submit. `SearchPage` resets the entire form and focus when the applied query changes. Paging preserves the draft. Submitting the same query again leaves extra spaces in the field.
+`LiveFilter` requires synchronous acceptance; delayed navigation or normalization loses keystrokes. `SearchDraft` applies input on submit. `SearchPage` resets the entire form and focus when `applied` changes: paging preserves the draft, while resubmitting the same trimmed query leaves extra spaces in the field.
 
-[Decision guide](drafts.md)
+[Decision guide](../drafts.md)

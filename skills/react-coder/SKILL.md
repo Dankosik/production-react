@@ -1,49 +1,76 @@
 ---
 name: react-coder
 description: >-
-  Design, implement, refactor, and review React applications in TypeScript.
-  Use for TSX, component APIs, hooks, useEffect, forms, URL state, server data,
-  async race conditions, discriminated unions, accessibility/focus, and interaction tests.
-  Outside JSX, use for types, transformations, and contracts that determine how a React interface behaves.
+  React + TypeScript engineering invariants for implementation, refactoring, and
+  interaction tests: boundary parsing, component seams, TSX view states, drafts/URL
+  state, effect lifecycles, async races, form/focus recovery, and pure-TS UI contracts.
 license: MIT OR Apache-2.0
 ---
 
 # React with TypeScript
 
-Write for the next maintainer. From the call site they should see what the user can do. From the component they should see who owns each value, what changes after an action and how the user can continue after failure.
+Design **deep** React components and hooks with clear **seams**: from a call site,
+a maintainer should see what the user can do; from the implementation, who owns
+each value, what an async completion may still change, and how the user recovers
+after failure.
 
-Start with a real caller and the project's instructions. Respect installed versions, the design system, application boundaries and permissions. Preserve the caller's contract unless the task changes it.
+## Environment and alignment
 
-## Which decision are you making?
+- Read the repo's `package.json`, `tsconfig.json`, router/query setup, and any
+  project glossary or ADRs before choosing patterns (React 18 vs 19, React
+  Compiler, `exactOptionalPropertyTypes`, existing caches and primitives).
+- Inspect at least one real caller before changing a shared component or hook.
+  Preserve the caller's contract unless the task explicitly changes it.
+- Resolve technical facts from the repo; ask the user only when a **product
+  choice** changes user-visible recovery, authority, or data retention (such as
+  stale-while-revalidate vs hard error, Escape during a pending save, or draft
+  retention across account switches).
 
-Open the relevant guide. Each guide links its own tested TS/TSX worked example—open the example only when that specific case affects your choice.
+## Vocabulary
 
-| Decision | Guide |
+- **Seam**: the public interface (props, return shape, DOM roles, events) callers
+  and tests cross. Prefer deepening a module behind a small seam over thin
+  wrappers.
+- **Completion authority**: three separate owners on async settlement: server
+  write outcome, authorized cache reconciliation, and current UI right to close
+  or show errors (guarded by an **attempt token**, not just entity ID).
+- **Request vs confirmation**: `onSave` / `onOpenChange` request an action the
+  parent may decline; `onSaved` / `onClosed` report confirmed settlement.
+- **Deletion Test**: imagine deleting the wrapper, hook, or helper; keep it only
+  if real invariant or coordination complexity would reappear across callers.
+- **Mutation Mental Test**: invert or remove a guard and name the exact assertion
+  that must turn **red**.
+
+## Decision guides
+
+Open **every** guide whose branch the change enters before editing. Open a
+guide's worked example only when that specific case affects your choice.
+
+| When the change touches… | Guide |
 | --- | --- |
-| `unknown` boundary parsing, `satisfies`, discriminated unions, tri-state PATCH, exhaustiveness | [Types at the boundary](references/input-types.md) |
-| Controlled vs uncontrolled props, callbacks, event leakage, slots, generics | [Component APIs](references/caller-contract.md) |
-| Colocation, Deletion Test, inline vs pure function vs hook vs component | [Component boundaries & responsibility](references/responsibility.md) |
-| Loading, background refresh errors, empty states, Rules of Hooks, stable keys | [View states & TSX](references/view-state.md) |
-| Derived state, local drafts, URLSearchParams, `key`-based resets | [State ownership & drafts](references/drafts.md) |
-| Derived render values, `useEffect` cleanup, `StrictMode`, `useEffectEvent`, hydration | [Render, events & effects](references/synchronization.md) |
-| Out-of-order responses, race conditions, cache invalidation, retries, optimistic updates | [Async actions & completion](references/completion.md) |
-| React 19 form actions, validation recovery, ARIA, focus trap & focus restoration | [Recovery, accessibility & focus](references/recovery.md) |
-| Mutation Mental Test, Testing Library accessible queries, async settle order | [Interaction tests & verification](references/verification.md) |
+| `unknown` boundary parsing, `satisfies`, discriminated unions, tri-state PATCH | [Types at the trust boundary](references/input-types.md) |
+| Controlled/uncontrolled props, callbacks, event leakage, slots, generic components | [Component APIs & seams](references/caller-contract.md) |
+| Colocation, Deletion Test, inline vs pure function vs hook vs component | [Responsibility & depth](references/responsibility.md) |
+| Loading vs refresh error, empty states, stale scope withdrawal, route IDs | [View states & TSX](references/view-state.md) |
+| Derived state, local drafts, `URLSearchParams`, `key`-based resets, history | [State ownership & drafts](references/drafts.md) |
+| Render derivation, `useEffect` cleanup, `StrictMode`, `useEffectEvent` | [Render, events & effects](references/synchronization.md) |
+| Out-of-order races, retries, double-submit, cache invalidation, optimistic rollback | [Async completion authority](references/completion.md) |
+| React 19 Form Actions, validation recovery, ARIA associations, modal/delete focus | [Recovery & focus](references/recovery.md) |
+| Accessible queries, deferred-promise settle order, Mutation Mental Test | [Interaction tests](references/verification.md) |
 
-## What should the code reveal?
+Comparing radically different component or hook seams before committing to one:
+open [Design It Twice](references/design-it-twice.md).
 
-Name actions by their effect. Group values that change together. Derive the view during render. Keep a separate draft when it can legitimately differ from the applied value.
+## Done when
 
-Follow a command past completion. A confirmed save can still update the original record after the right to close the current dialog has expired.
-
-Compare working designs by the next plausible change. Which caller would have to remember a hidden rule twice? Keep the simpler form when it protects the same behavior. Implement only the requested change. Leave sound code alone.
-
-Run required checks. Choose evidence that would fail for the specific mistake. Report what changed, what you observed and what remains unverified.
-
-## Review and workflow
-
-Routine edits need no extra roles. Open only the brief that matches your role:
-
-- **Reviewing an existing implementation or PR:** open [Implementation review](references/mech-critic.md) (and [API critique](references/api-critic.md) when reviewing component or hook contracts).
-- **Self-checking a non-trivial change before finishing:** open [Self-review](references/post-green-audit.md).
-- **Coordinating API-first design, independent tests, or comparing candidates:** open [Coordinating the work](references/pipeline.md). Stay within the task's limits on edits, delegation and publication.
+- Every guide matching the change's branches was consulted; sound unrelated code
+  stays untouched.
+- For bug fixes or race/focus regressions, a **red** test reproduced the exact
+  symptom before the fix and passes after it (keep a **tight loop** on the target
+  test file + `tsc` during iteration, then run required repo checks after the
+  final edit).
+- Every modified behavioral invariant passes a **Mutation Mental Test** (you can
+  name the guard and the assertion that fails if it breaks), or is explicitly
+  reported as **unverified** (such as browser layout, screen reader
+  announcements, or server idempotency).
+- Report what changed, the exact checks observed, and what remains unverified.
