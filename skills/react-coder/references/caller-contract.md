@@ -4,6 +4,11 @@ Show one ordinary call beside one misuse the compiler should reject (and the mos
 different second caller when available). Preserve existing imports, defaults, DOM
 roles, focus, form state, and callback order that consumers rely on.
 
+- **Consumer needs**: design props and hook results around what each consumer
+  actually needs. Keep caller-specific capabilities local when exposing them
+  to every consumer adds obligations or permits invalid combinations. Preserve
+  a cohesive domain object when splitting it would force callers to reconstruct
+  its meaning.
 - **Event leakage**: invoke zero-arg commands explicitly (`onClick={() =>
   onRetry()}`) rather than passing `onRetry` straight to `onClick`, which
   forwards `MouseEvent` and silently overrides any default parameter.
